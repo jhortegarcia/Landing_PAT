@@ -1,0 +1,658 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Estado de Planes de Acondicionamiento Territorial (PAT)</title>
+  <meta name="theme-color" content="#4F8F7B" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --panel: #ffffff;
+      --panel-soft: #F6F4EF;
+      --text: #1F2933;
+      --muted: #65717C;
+      --line: #E7E1D8;
+      --accent: #4F8F7B;
+      --accent-2: #6E86A6;
+      --accent-3: #C58A4A;
+      --shadow: 0 18px 50px rgba(16, 32, 51, 0.08);
+      --radius: 24px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #fff;
+      color: var(--text);
+    }
+    a { color: inherit; }
+    .page {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 36px 28px 56px;
+    }
+    .hero {
+      position: relative;
+      padding: 28px 0 34px;
+      color: var(--text);
+      background: #fff;
+      margin-bottom: 20px;
+    }
+    .hero::after {
+      display: none;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 42px;
+      align-items: end;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      margin: 0 0 14px;
+      max-width: 18ch;
+      font-size: 4.2rem;
+      line-height: 1.02;
+      font-weight: 800;
+    }
+    .hero p {
+      margin: 0 0 18px;
+      max-width: 64ch;
+      color: var(--muted);
+      font-size: 1.08rem;
+      line-height: 1.65;
+    }
+    .hero-actions {
+      display: none;
+    }
+    .hero-actions .btn {
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-weight: 700;
+      border: none;
+    }
+    .btn-light-accent {
+      background: #fff;
+      color: var(--text);
+    }
+    .btn-outline-light-accent {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .hero-note {
+      background: var(--panel-soft);
+      border-radius: 10px;
+      padding: 24px;
+    }
+    .hero-note .label {
+      font-size: 0.82rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      margin-bottom: 10px;
+    }
+    .hero-note p {
+      margin: 0;
+      color: var(--text);
+      font-size: 1rem;
+      line-height: 1.72;
+    }
+    .hero-note ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text);
+    }
+    .hero-note li {
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+    .top-line {
+      display: none;
+    }
+    .pill {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .section {
+      margin-top: 42px;
+    }
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .section-title h2 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+    .section-title p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 70ch;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+    .metric-card {
+      grid-column: span 2;
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px 18px 18px;
+      min-height: 128px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .metric-card:nth-child(1) { background: #F6F4EF; }
+    .metric-card:nth-child(3) { background: #EEF4F1; }
+    .metric-card:nth-child(4) { background: #F4F0EA; }
+    .metric-card:nth-child(6) { background: #EEF1F5; }
+    .metric-label {
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 14px;
+    }
+    .metric-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .metric-note {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+    .insight-band {
+      background: var(--panel-soft);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .insight-band ul {
+      margin: 0;
+      padding-left: 18px;
+      line-height: 1.75;
+      color: var(--text);
+    }
+    .insight-band li + li { margin-top: 6px; }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 46px;
+    }
+    .chart-card {
+      background: #fff;
+      padding: 8px 0 22px;
+      overflow: hidden;
+    }
+    .chart-card:hover { box-shadow: none; }
+    .span-4, .span-5, .span-6, .span-7, .span-12 {
+      grid-column: span 12;
+      min-height: 560px;
+    }
+    .chart-header {
+      margin-bottom: 10px;
+    }
+    .chart-header h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+    .chart-header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+    .plot-container {
+      width: 100%;
+      height: 490px;
+    }
+    .span-6 .plot-container, .span-7 .plot-container, .span-12 .plot-container { height: 490px; }
+    .data-card {
+      background: #fff;
+      padding: 0;
+    }
+    .data-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+    .data-toolbar label {
+      display: block;
+      font-size: 0.83rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .data-toolbar input, .data-toolbar select {
+      min-width: 220px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      box-shadow: inset 0 1px 0 rgba(16, 32, 51, 0.03);
+    }
+    table.dataTable, table.dict-table {
+      width: 100% !important;
+      border-collapse: separate !important;
+      border-spacing: 0;
+    }
+    table.dataTable thead th, table.dict-table thead th {
+      background: var(--panel-soft) !important;
+      color: var(--text) !important;
+      font-weight: 800;
+      border-bottom: 1px solid var(--line) !important;
+    }
+    table.dataTable tbody td, table.dict-table tbody td {
+      vertical-align: top;
+      border-top: 1px solid #eef3f8;
+      font-size: 0.92rem;
+    }
+    table.dataTable tbody tr:hover, table.dict-table tbody tr:hover {
+      background: #fbfaf7;
+    }
+    .dict-wrap {
+      max-height: 460px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    .footer-note {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    details.dictionary {
+      background: #fff;
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+    details.dictionary > summary {
+      cursor: pointer;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+      list-style: none;
+    }
+    details.dictionary > summary::-webkit-details-marker { display: none; }
+    details.dictionary p {
+      color: var(--muted);
+      margin: 10px 0 14px;
+    }
+    .table-caption {
+      margin: 0 0 12px;
+      color: var(--muted);
+    }
+    .muted {
+      color: var(--muted);
+    }
+    @media (max-width: 900px) {
+      .hero-inner, .metric-card, .span-4, .span-5, .span-6, .span-7 {
+        grid-column: span 12;
+      }
+      .hero-inner {
+        grid-template-columns: 1fr;
+      }
+      .span-4, .span-5, .span-6, .span-7 {
+        min-height: auto;
+      }
+      .plot-container { height: 320px; }
+    }
+    @media (max-width: 768px) {
+      .page { padding: 16px 12px 30px; }
+      .hero { padding: 24px 0 20px; }
+      .hero h1 { font-size: 2.65rem; }
+      .metric-grid, .charts-grid { gap: 12px; }
+      .metric-card { grid-column: span 12; }
+      .data-toolbar input, .data-toolbar select { min-width: 100%; width: 100%; }
+      .section-title { flex-direction: column; align-items: start; }
+    }
+    .fade-in {
+      animation: fadeIn 0.65s ease both;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero fade-in">
+      <div class="hero-inner">
+        <div>
+          <div class="eyebrow">Planificación territorial</div>
+          <h1>Estado de Planes de Acondicionamiento Territorial (PAT)</h1>
+          <p>
+            Análisis nacional del estado, vigencia, cobertura y escala territorial de los planes registrados.
+          </p>
+        </div>
+        <aside class="hero-note">
+          <div class="label">Información analizada</div>
+          <p>
+            Se analiza la información disponible sobre los Planes de Acondicionamiento Territorial a nivel nacional,
+            considerando departamentos, provincias, estado del plan, año de aprobación, vigencia, área, población y
+            modalidad de asistencia técnica.
+          </p>
+        </aside>
+      </div>
+    </header>
+
+    <section class="section fade-in">
+      <div class="section-title">
+        <div>
+          <h2>Resumen del análisis</h2>
+          <p>Principales señales de cobertura, vigencia y disponibilidad de información.</p>
+        </div>
+      </div>
+      <div class="metric-grid">
+        
+            <article class="metric-card">
+              <div class="metric-label">Registros analizados</div>
+              <div class="metric-value">196</div>
+              <div class="metric-note">ámbitos territoriales</div>
+            </article>
+            
+
+            <article class="metric-card">
+              <div class="metric-label">Departamentos</div>
+              <div class="metric-value">25</div>
+              <div class="metric-note">cobertura nacional</div>
+            </article>
+            
+
+            <article class="metric-card">
+              <div class="metric-label">Planes vigentes</div>
+              <div class="metric-value">54</div>
+              <div class="metric-note">27.6% del total</div>
+            </article>
+            
+
+            <article class="metric-card">
+              <div class="metric-label">Sin registro</div>
+              <div class="metric-value">93</div>
+              <div class="metric-note">47.4% del total</div>
+            </article>
+            
+
+            <article class="metric-card">
+              <div class="metric-label">Con año de aprobación</div>
+              <div class="metric-value">67</div>
+              <div class="metric-note">34.2% del total</div>
+            </article>
+            
+
+            <article class="metric-card">
+              <div class="metric-label">Vigencia más frecuente</div>
+              <div class="metric-value">2020-2040</div>
+              <div class="metric-note">periodo modal</div>
+            </article>
+            
+      </div>
+    </section>
+
+    <section class="section fade-in" id="visualizaciones">
+      <div class="section-title">
+        <div>
+          <h2>Visualizaciones interactivas</h2>
+          <p>Exploración de estado, cobertura, vigencia y escala territorial de los planes registrados.</p>
+        </div>
+      </div>
+      <div class="charts-grid">
+        
+            <article class="chart-card span-12">
+              <div class="chart-header">
+                <div>
+                  <h3>Estado de los planes</h3>
+                  <p>Distribución general de la situación registrada.</p>
+                </div>
+              </div>
+              <div id="status_donut" class="plot-container"></div>
+            </article>
+            
+
+            <article class="chart-card span-12">
+              <div class="chart-header">
+                <div>
+                  <h3>Modalidad de asistencia</h3>
+                  <p>Participación del MVCS y de los gobiernos locales.</p>
+                </div>
+              </div>
+              <div id="flags" class="plot-container"></div>
+            </article>
+            
+
+            <article class="chart-card span-12">
+              <div class="chart-header">
+                <div>
+                  <h3>Escala territorial</h3>
+                  <p>Área provincial según estado del plan.</p>
+                </div>
+              </div>
+              <div id="area_box" class="plot-container"></div>
+            </article>
+            
+
+            <article class="chart-card span-12">
+              <div class="chart-header">
+                <div>
+                  <h3>Cobertura por departamento</h3>
+                  <p>Volumen de registros en cada departamento.</p>
+                </div>
+              </div>
+              <div id="dept_bar" class="plot-container"></div>
+            </article>
+            
+
+            <article class="chart-card span-12">
+              <div class="chart-header">
+                <div>
+                  <h3>Composición territorial</h3>
+                  <p>Estado de los planes en los departamentos con mayor presencia.</p>
+                </div>
+              </div>
+              <div id="stacked_departments" class="plot-container"></div>
+            </article>
+            
+
+            <article class="chart-card span-12">
+              <div class="chart-header">
+                <div>
+                  <h3>Años de aprobación</h3>
+                  <p>Concentración temporal de los planes registrados.</p>
+                </div>
+              </div>
+              <div id="timeline_years" class="plot-container"></div>
+            </article>
+            
+
+            <article class="chart-card span-12">
+              <div class="chart-header">
+                <div>
+                  <h3>Horizonte de vigencia</h3>
+                  <p>Años de inicio y fin de los periodos declarados.</p>
+                </div>
+              </div>
+              <div id="vigency" class="plot-container"></div>
+            </article>
+            
+
+            <article class="chart-card span-12">
+              <div class="chart-header">
+                <div>
+                  <h3>Área y población</h3>
+                  <p>Relación entre escala territorial y población censal 2017.</p>
+                </div>
+              </div>
+              <div id="scatter" class="plot-container"></div>
+            </article>
+            
+
+            <article class="chart-card span-12">
+              <div class="chart-header">
+                <div>
+                  <h3>Lectura jerárquica</h3>
+                  <p>Departamentos y estados en una vista de composición.</p>
+                </div>
+              </div>
+              <div id="treemap" class="plot-container"></div>
+            </article>
+            
+      </div>
+    </section>
+
+    <section class="section fade-in" id="tabla-datos">
+      <div class="section-title">
+        <div>
+          <h2>Tabla interactiva</h2>
+          <p>Detalle consultable de los registros analizados, con búsqueda y filtros rápidos.</p>
+        </div>
+      </div>
+      <div class="data-card">
+        <div class="data-toolbar">
+          <div>
+            <label for="global-search">Buscar en la tabla</label>
+            <input id="global-search" type="text" placeholder="Escribe un nombre, año, estado o disposición legal" />
+          </div>
+          <div>
+            <label for="department-filter">Filtrar departamento</label>
+            <select id="department-filter">
+              <option value="">Todos</option>
+              <option value="AMAZONAS">AMAZONAS</option><option value="ANCASH">ANCASH</option><option value="APURIMAC">APURIMAC</option><option value="AREQUIPA">AREQUIPA</option><option value="AYACUCHO">AYACUCHO</option><option value="CAJAMARCA">CAJAMARCA</option><option value="CUSCO">CUSCO</option><option value="HUANCAVELICA">HUANCAVELICA</option><option value="HUANUCO">HUANUCO</option><option value="ICA">ICA</option><option value="JUNIN">JUNIN</option><option value="LA LIBERTAD">LA LIBERTAD</option><option value="LAMBAYEQUE">LAMBAYEQUE</option><option value="LIMA">LIMA</option><option value="LORETO">LORETO</option><option value="MADRE DE DIOS">MADRE DE DIOS</option><option value="MOQUEGUA">MOQUEGUA</option><option value="P.C.CALLAO">P.C.CALLAO</option><option value="PASCO">PASCO</option><option value="PIURA">PIURA</option><option value="PUNO">PUNO</option><option value="SAN MARTIN">SAN MARTIN</option><option value="TACNA">TACNA</option><option value="TUMBES">TUMBES</option><option value="UCAYALI">UCAYALI</option>
+            </select>
+          </div>
+          <div>
+            <label for="status-filter">Filtrar estado</label>
+            <select id="status-filter">
+              <option value="">Todos</option>
+              <option value="Vigente Act.">Vigente Act.</option><option value="Vigente Des.">Vigente Des.</option><option value="Elaboración S/A.T.">Elaboración S/A.T.</option><option value="Culminado">Culminado</option><option value="Aprobado con AC/RA">Aprobado con AC/RA</option><option value="Sin Registro">Sin Registro</option>
+            </select>
+          </div>
+        </div>
+        
+    <table id="pat-table" class="display nowrap" style="width:100%">
+      <thead><tr><th>ID</th><th>Departamento</th><th>Provincia</th><th>Año PAT</th><th>Vigencia</th><th>Inicio</th><th>Fin</th><th>Duración</th><th>Estado</th><th>Área (has)</th><th>Población 2017</th><th>MVCS</th><th>MUNIC</th></tr></thead>
+      <tbody>
+        <tr><td data-order="1">1</td><td data-order="AMAZONAS">AMAZONAS</td><td data-order="BAGUA">BAGUA</td><td data-order="2011">2,011</td><td data-order="2010-2021">2010-2021</td><td data-order="2010">2,010</td><td data-order="2021">2,021</td><td data-order="11">11</td><td data-order="Vigente Des.">Vigente Des.</td><td data-order="580779.8">580,779.8</td><td data-order="74100">74,100</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="2">2</td><td data-order="AMAZONAS">AMAZONAS</td><td data-order="BONGARA">BONGARA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="283842.1">283,842.1</td><td data-order="25637">25,637</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="3">3</td><td data-order="AMAZONAS">AMAZONAS</td><td data-order="CHACHAPOYAS">CHACHAPOYAS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="173631.0">173,631.0</td><td data-order="55506">55,506</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="4">4</td><td data-order="AMAZONAS">AMAZONAS</td><td data-order="CONDORCANQUI">CONDORCANQUI</td><td data-order="2023">2,023</td><td data-order="2022-2042">2022-2042</td><td data-order="2022">2,022</td><td data-order="2042">2,042</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="580779.8">580,779.8</td><td data-order="42470">42,470</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="5">5</td><td data-order="AMAZONAS">AMAZONAS</td><td data-order="LUYA">LUYA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="283842.1">283,842.1</td><td data-order="44436">44,436</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="6">6</td><td data-order="AMAZONAS">AMAZONAS</td><td data-order="RODRIGUEZ DE MENDOZA">RODRIGUEZ DE MENDOZA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="173631.0">173,631.0</td><td data-order="29998">29,998</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="7">7</td><td data-order="AMAZONAS">AMAZONAS</td><td data-order="UTCUBAMBA">UTCUBAMBA</td><td data-order="2015">2,015</td><td data-order="2014-2025">2014-2025</td><td data-order="2014">2,014</td><td data-order="2025">2,025</td><td data-order="11">11</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="580779.8">580,779.8</td><td data-order="107237">107,237</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="8">8</td><td data-order="ANCASH">ANCASH</td><td data-order="AIJA">AIJA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="69639.6">69,639.6</td><td data-order="6316">6,316</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="9">9</td><td data-order="ANCASH">ANCASH</td><td data-order="ASUNCION">ASUNCION</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="52824.6">52,824.6</td><td data-order="7378">7,378</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="10">10</td><td data-order="ANCASH">ANCASH</td><td data-order="CARHUAZ">CARHUAZ</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="52824.6">52,824.6</td><td data-order="45184">45,184</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="11">11</td><td data-order="ANCASH">ANCASH</td><td data-order="CORONGO">CORONGO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="101683.9">101,683.9</td><td data-order="7532">7,532</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="12">12</td><td data-order="ANCASH">ANCASH</td><td data-order="HUARAZ">HUARAZ</td><td data-order="2020">2,020</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="69639.6">69,639.6</td><td data-order="163936">163,936</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="13">13</td><td data-order="ANCASH">ANCASH</td><td data-order="HUARI">HUARI</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="55914.8">55,914.8</td><td data-order="58714">58,714</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="14">14</td><td data-order="ANCASH">ANCASH</td><td data-order="HUARMEY">HUARMEY</td><td data-order="2020">2,020</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="69639.6">69,639.6</td><td data-order="30560">30,560</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="15">15</td><td data-order="ANCASH">ANCASH</td><td data-order="HUAYLAS">HUAYLAS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="101683.9">101,683.9</td><td data-order="51334">51,334</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="16">16</td><td data-order="ANCASH">ANCASH</td><td data-order="MARISCAL LUZURIAGA">MARISCAL LUZURIAGA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="55914.8">55,914.8</td><td data-order="20284">20,284</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="17">17</td><td data-order="ANCASH">ANCASH</td><td data-order="OCROS">OCROS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="139237.6">139,237.6</td><td data-order="7039">7,039</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="18">18</td><td data-order="ANCASH">ANCASH</td><td data-order="PALLASCA">PALLASCA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="101683.9">101,683.9</td><td data-order="23491">23,491</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="19">19</td><td data-order="ANCASH">ANCASH</td><td data-order="POMABAMBA">POMABAMBA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="101683.9">101,683.9</td><td data-order="24794">24,794</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="20">20</td><td data-order="ANCASH">ANCASH</td><td data-order="SIHUAS">SIHUAS</td><td data-order="2022">2,022</td><td data-order="2020-2029">2020-2029</td><td data-order="2020">2,020</td><td data-order="2029">2,029</td><td data-order="9">9</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="101683.9">101,683.9</td><td data-order="26971">26,971</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="21">21</td><td data-order="ANCASH">ANCASH</td><td data-order="BOLOGNESI">BOLOGNESI</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="139237.6">139,237.6</td><td data-order="23797">23,797</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="22">22</td><td data-order="ANCASH">ANCASH</td><td data-order="RECUAY">RECUAY</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="69639.6">69,639.6</td><td data-order="17185">17,185</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="23">23</td><td data-order="ANCASH">ANCASH</td><td data-order="SANTA">SANTA</td><td data-order="2020">2,020</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="227590.8">227,590.8</td><td data-order="435807">435,807</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="24">24</td><td data-order="ANCASH">ANCASH</td><td data-order="ANTONIO RAYMONDI">ANTONIO RAYMONDI</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="55914.8">55,914.8</td><td data-order="13650">13,650</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="25">25</td><td data-order="ANCASH">ANCASH</td><td data-order="CARLOS FERMIN FITZCARRALD">CARLOS FERMIN FITZCARRALD</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="55914.8">55,914.8</td><td data-order="17717">17,717</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="26">26</td><td data-order="ANCASH">ANCASH</td><td data-order="YUNGAY">YUNGAY</td><td data-order="2016">2,016</td><td data-order="2017-2026">2017-2026</td><td data-order="2017">2,017</td><td data-order="2026">2,026</td><td data-order="9">9</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="52824.6">52,824.6</td><td data-order="50841">50,841</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="27">27</td><td data-order="ANCASH">ANCASH</td><td data-order="CASMA">CASMA</td><td data-order="2017">2,017</td><td data-order="2017-2037">2017-2037</td><td data-order="2017">2,017</td><td data-order="2037">2,037</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="227590.8">227,590.8</td><td data-order="50989">50,989</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="28">28</td><td data-order="APURIMAC">APURIMAC</td><td data-order="ANTABAMBA">ANTABAMBA</td><td data-order="2022">2,022</td><td></td><td></td><td></td><td></td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="345827.3">345,827.3</td><td data-order="11310">11,310</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="29">29</td><td data-order="APURIMAC">APURIMAC</td><td data-order="CHINCHEROS">CHINCHEROS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="345827.3">345,827.3</td><td data-order="45247">45,247</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="30">30</td><td data-order="APURIMAC">APURIMAC</td><td data-order="COTABAMBAS">COTABAMBAS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="345827.3">345,827.3</td><td data-order="50656">50,656</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="31">31</td><td data-order="APURIMAC">APURIMAC</td><td data-order="GRAU">GRAU</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="345827.3">345,827.3</td><td data-order="21242">21,242</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="32">32</td><td data-order="APURIMAC">APURIMAC</td><td data-order="ABANCAY">ABANCAY</td><td data-order="2012">2,012</td><td data-order="2013-2022">2013-2022</td><td data-order="2013">2,013</td><td data-order="2022">2,022</td><td data-order="9">9</td><td data-order="Vigente Des.">Vigente Des.</td><td data-order="345827.3">345,827.3</td><td data-order="110520">110,520</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="33">33</td><td data-order="APURIMAC">APURIMAC</td><td data-order="ANDAHUAYLAS">ANDAHUAYLAS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="345827.3">345,827.3</td><td data-order="142477">142,477</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="34">34</td><td data-order="APURIMAC">APURIMAC</td><td data-order="AYMARAES">AYMARAES</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="345827.3">345,827.3</td><td data-order="24307">24,307</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="35">35</td><td data-order="AREQUIPA">AREQUIPA</td><td data-order="CARAVELI">CARAVELI</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="962246.9">962,246.9</td><td data-order="41346">41,346</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="36">36</td><td data-order="AREQUIPA">AREQUIPA</td><td data-order="CAYLLOMA">CAYLLOMA</td><td data-order="2016">2,016</td><td data-order="2016-2035">2016-2035</td><td data-order="2016">2,016</td><td data-order="2035">2,035</td><td data-order="19">19</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="962246.9">962,246.9</td><td data-order="86771">86,771</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="37">37</td><td data-order="AREQUIPA">AREQUIPA</td><td data-order="LA UNION">LA UNION</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="345827.3">345,827.3</td><td data-order="12827">12,827</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="38">38</td><td data-order="AREQUIPA">AREQUIPA</td><td data-order="AREQUIPA">AREQUIPA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="962246.9">962,246.9</td><td data-order="1080635">1,080,635</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="39">39</td><td data-order="AREQUIPA">AREQUIPA</td><td data-order="CAMANA">CAMANA</td><td data-order="2019">2,019</td><td data-order="2018-2038">2018-2038</td><td data-order="2018">2,018</td><td data-order="2038">2,038</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="962246.9">962,246.9</td><td data-order="59370">59,370</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="40">40</td><td data-order="AREQUIPA">AREQUIPA</td><td data-order="CASTILLA">CASTILLA</td><td data-order="2009">2,009</td><td data-order="2009-2028">2009-2028</td><td data-order="2009">2,009</td><td data-order="2028">2,028</td><td data-order="19">19</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="962246.9">962,246.9</td><td data-order="33629">33,629</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="41">41</td><td data-order="AREQUIPA">AREQUIPA</td><td data-order="CONDESUYOS">CONDESUYOS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="962246.9">962,246.9</td><td data-order="16118">16,118</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="42">42</td><td data-order="AREQUIPA">AREQUIPA</td><td data-order="ISLAY">ISLAY</td><td data-order="2014">2,014</td><td data-order="2015-2025">2015-2025</td><td data-order="2015">2,015</td><td data-order="2025">2,025</td><td data-order="10">10</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="962246.9">962,246.9</td><td data-order="52034">52,034</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="43">43</td><td data-order="AYACUCHO">AYACUCHO</td><td data-order="CANGALLO">CANGALLO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="186902.0">186,902.0</td><td data-order="240013">240,013</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="44">44</td><td data-order="AYACUCHO">AYACUCHO</td><td data-order="HUANCA SANCOS">HUANCA SANCOS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="283707.9">283,707.9</td><td data-order="8409">8,409</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="45">45</td><td data-order="AYACUCHO">AYACUCHO</td><td data-order="HUANTA">HUANTA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="92636.7">92,636.7</td><td data-order="89466">89,466</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="46">46</td><td data-order="AYACUCHO">AYACUCHO</td><td data-order="LA MAR">LA MAR</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="345827.3">345,827.3</td><td data-order="70653">70,653</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="47">47</td><td data-order="AYACUCHO">AYACUCHO</td><td data-order="LUCANAS">LUCANAS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="345827.3">345,827.3</td><td data-order="51328">51,328</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="48">48</td><td data-order="AYACUCHO">AYACUCHO</td><td data-order="PARINACOCHAS">PARINACOCHAS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="345827.3">345,827.3</td><td data-order="27659">27,659</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="49">49</td><td data-order="AYACUCHO">AYACUCHO</td><td data-order="PAUCAR DEL SARA SARA">PAUCAR DEL SARA SARA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="399892.4">399,892.4</td><td data-order="9609">9,609</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="50">50</td><td data-order="AYACUCHO">AYACUCHO</td><td data-order="SUCRE">SUCRE</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="345827.3">345,827.3</td><td data-order="9445">9,445</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="51">51</td><td data-order="AYACUCHO">AYACUCHO</td><td data-order="VICTOR FAFARDO">VICTOR FAFARDO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="186902.0">186,902.0</td><td data-order="20109">20,109</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="52">52</td><td data-order="AYACUCHO">AYACUCHO</td><td data-order="VILCAS HUAMAN">VILCAS HUAMAN</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="345827.3">345,827.3</td><td data-order="16861">16,861</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="53">53</td><td data-order="AYACUCHO">AYACUCHO</td><td data-order="HUAMANGA">HUAMANGA</td><td data-order="2020">2,020</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="92636.7">92,636.7</td><td data-order="282194">282,194</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="54">54</td><td data-order="CAJAMARCA">CAJAMARCA</td><td data-order="CUTERVO">CUTERVO</td><td data-order="2016">2,016</td><td data-order="2016-2035">2016-2035</td><td data-order="2016">2,016</td><td data-order="2035">2,035</td><td data-order="19">19</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="265469.0">265,469.0</td><td data-order="120723">120,723</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="55">55</td><td data-order="CAJAMARCA">CAJAMARCA</td><td data-order="SAN MIGUEL">SAN MIGUEL</td><td data-order="2007">2,007</td><td></td><td></td><td></td><td></td><td data-order="Culminado">Culminado</td><td data-order="115282.3">115,282.3</td><td data-order="46043">46,043</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="56">56</td><td data-order="CAJAMARCA">CAJAMARCA</td><td data-order="SANTA CRUZ">SANTA CRUZ</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="115282.3">115,282.3</td><td data-order="37164">37,164</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="57">57</td><td data-order="CAJAMARCA">CAJAMARCA</td><td data-order="CAJAMARCA">CAJAMARCA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="173631.0">173,631.0</td><td data-order="348433">348,433</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="58">58</td><td data-order="CAJAMARCA">CAJAMARCA</td><td data-order="CHOTA">CHOTA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="173631.0">173,631.0</td><td data-order="142984">142,984</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="59">59</td><td data-order="CAJAMARCA">CAJAMARCA</td><td data-order="HUALGAYOC">HUALGAYOC</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="178954.6">178,954.6</td><td data-order="77944">77,944</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="60">60</td><td data-order="CAJAMARCA">CAJAMARCA</td><td data-order="JAEN">JAEN</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="580779.8">580,779.8</td><td data-order="185432">185,432</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="61">61</td><td data-order="CAJAMARCA">CAJAMARCA</td><td data-order="SAN IGNACIO">SAN IGNACIO</td><td data-order="2022">2,022</td><td data-order="2022-2042">2022-2042</td><td data-order="2022">2,022</td><td data-order="2042">2,042</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="580779.8">580,779.8</td><td data-order="130620">130,620</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="62">62</td><td data-order="CAJAMARCA">CAJAMARCA</td><td data-order="CONTUMAZA">CONTUMAZA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="265318.6">265,318.6</td><td data-order="27693">27,693</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="63">63</td><td data-order="CAJAMARCA">CAJAMARCA</td><td data-order="CAJABAMBA">CAJABAMBA</td><td data-order="2016">2,016</td><td data-order="2016-2035">2016-2035</td><td data-order="2016">2,016</td><td data-order="2035">2,035</td><td data-order="19">19</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="173631.0">173,631.0</td><td data-order="75687">75,687</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="64">64</td><td data-order="CAJAMARCA">CAJAMARCA</td><td data-order="CELENDIN">CELENDIN</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="173631.0">173,631.0</td><td data-order="79084">79,084</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="65">65</td><td data-order="CAJAMARCA">CAJAMARCA</td><td data-order="SAN MARCOS">SAN MARCOS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="173631.0">173,631.0</td><td data-order="48103">48,103</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="66">66</td><td data-order="CAJAMARCA">CAJAMARCA</td><td data-order="SAN PABLO">SAN PABLO</td><td data-order="2015">2,015</td><td data-order="2016-2035">2016-2035</td><td data-order="2016">2,016</td><td data-order="2035">2,035</td><td data-order="19">19</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="178954.6">178,954.6</td><td data-order="21102">21,102</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="67">67</td><td data-order="CUSCO">CUSCO</td><td data-order="ANTA">ANTA</td><td data-order="2021">2,021</td><td data-order="2021-2041">2021-2041</td><td data-order="2021">2,021</td><td data-order="2041">2,041</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="345827.3">345,827.3</td><td data-order="56206">56,206</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="68">68</td><td data-order="CUSCO">CUSCO</td><td data-order="CANAS">CANAS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="93285.8">93,285.8</td><td data-order="32484">32,484</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="69">69</td><td data-order="CUSCO">CUSCO</td><td data-order="CHUMBIVILCAS">CHUMBIVILCAS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="93285.8">93,285.8</td><td data-order="66410">66,410</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="70">70</td><td data-order="CUSCO">CUSCO</td><td data-order="URUBAMBA">URUBAMBA</td><td data-order="2023">2,023</td><td data-order="2012-2031">2012-2031</td><td data-order="2012">2,012</td><td data-order="2031">2,031</td><td data-order="19">19</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="345827.3">345,827.3</td><td data-order="60739">60,739</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="71">71</td><td data-order="CUSCO">CUSCO</td><td data-order="LA CONVENCION">LA CONVENCION</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="345827.3">345,827.3</td><td data-order="147148">147,148</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="72">72</td><td data-order="CUSCO">CUSCO</td><td data-order="PARURO">PARURO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="93285.8">93,285.8</td><td data-order="25567">25,567</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="73">73</td><td data-order="CUSCO">CUSCO</td><td data-order="PAUCARTAMBO">PAUCARTAMBO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="353947.8">353,947.8</td><td data-order="42504">42,504</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="74">74</td><td data-order="CUSCO">CUSCO</td><td data-order="CUSCO">CUSCO</td><td data-order="2018">2,018</td><td data-order="2018-2038">2018-2038</td><td data-order="2018">2,018</td><td data-order="2038">2,038</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="345827.3">345,827.3</td><td data-order="447588">447,588</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="75">75</td><td data-order="CUSCO">CUSCO</td><td data-order="CANCHIS">CANCHIS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="93285.8">93,285.8</td><td data-order="95774">95,774</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="76">76</td><td data-order="CUSCO">CUSCO</td><td data-order="ESPINAR">ESPINAR</td><td data-order="2017">2,017</td><td data-order="2004-2023">2004-2023</td><td data-order="2004">2,004</td><td data-order="2023">2,023</td><td data-order="19">19</td><td data-order="Vigente Des.">Vigente Des.</td><td data-order="93285.8">93,285.8</td><td data-order="57582">57,582</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="77">77</td><td data-order="CUSCO">CUSCO</td><td data-order="ACOMAYO">ACOMAYO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="93285.8">93,285.8</td><td data-order="22940">22,940</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="78">78</td><td data-order="CUSCO">CUSCO</td><td data-order="CALCA">CALCA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="353947.8">353,947.8</td><td data-order="63155">63,155</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="79">79</td><td data-order="CUSCO">CUSCO</td><td data-order="QUISPICANCHI">QUISPICANCHI</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="93285.8">93,285.8</td><td data-order="87430">87,430</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="80">80</td><td data-order="HUANCAVELICA">HUANCAVELICA</td><td data-order="CHURCAMPA">CHURCAMPA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="92636.7">92,636.7</td><td data-order="32538">32,538</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="81">81</td><td data-order="HUANCAVELICA">HUANCAVELICA</td><td data-order="ACOBAMBA">ACOBAMBA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="92636.7">92,636.7</td><td data-order="38208">38,208</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="82">82</td><td data-order="HUANCAVELICA">HUANCAVELICA</td><td data-order="ANGARAES">ANGARAES</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="92636.7">92,636.7</td><td data-order="49207">49,207</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="83">83</td><td data-order="HUANCAVELICA">HUANCAVELICA</td><td data-order="CASTROVIRREYNA">CASTROVIRREYNA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="395269.6">395,269.6</td><td data-order="13982">13,982</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="84">84</td><td data-order="HUANCAVELICA">HUANCAVELICA</td><td data-order="HUANCAVELICA">HUANCAVELICA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="92636.7">92,636.7</td><td data-order="115054">115,054</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="85">85</td><td data-order="HUANCAVELICA">HUANCAVELICA</td><td data-order="HUAYTARA">HUAYTARA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="92636.7">92,636.7</td><td data-order="17247">17,247</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="86">86</td><td data-order="HUANCAVELICA">HUANCAVELICA</td><td data-order="TAYACAJA">TAYACAJA</td><td data-order="2014">2,014</td><td data-order="2014-2033">2014-2033</td><td data-order="2014">2,014</td><td data-order="2033">2,033</td><td data-order="19">19</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="92636.7">92,636.7</td><td data-order="81403">81,403</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="87">87</td><td data-order="HUANUCO">HUANUCO</td><td data-order="HUANUCO">HUANUCO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="157174.5">157,174.5</td><td data-order="293397">293,397</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="88">88</td><td data-order="HUANUCO">HUANUCO</td><td data-order="AMBO">AMBO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="157174.5">157,174.5</td><td data-order="50880">50,880</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="89">89</td><td data-order="HUANUCO">HUANUCO</td><td data-order="DOS DE MAYO">DOS DE MAYO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="139237.6">139,237.6</td><td data-order="33258">33,258</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="90">90</td><td data-order="HUANUCO">HUANUCO</td><td data-order="HUACAYBAMBA">HUACAYBAMBA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="55914.8">55,914.8</td><td data-order="16551">16,551</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="91">91</td><td data-order="HUANUCO">HUANUCO</td><td data-order="HUAMALIES">HUAMALIES</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="139237.6">139,237.6</td><td data-order="52039">52,039</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="92">92</td><td data-order="HUANUCO">HUANUCO</td><td data-order="LAURICOCHA">LAURICOCHA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="157174.5">157,174.5</td><td data-order="18913">18,913</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="93">93</td><td data-order="HUANUCO">HUANUCO</td><td data-order="LEONCIO PRADO">LEONCIO PRADO</td><td data-order="2024">2,024</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="805161.2">805,161.2</td><td data-order="127793">127,793</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="94">94</td><td data-order="HUANUCO">HUANUCO</td><td data-order="MARAÑON">MARAÑON</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="55914.8">55,914.8</td><td data-order="26622">26,622</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="95">95</td><td data-order="HUANUCO">HUANUCO</td><td data-order="PACHITEA">PACHITEA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="157174.5">157,174.5</td><td data-order="49159">49,159</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="96">96</td><td data-order="HUANUCO">HUANUCO</td><td data-order="PUERTO INCA">PUERTO INCA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="3898238.3">3,898,238.3</td><td data-order="32538">32,538</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="97">97</td><td data-order="HUANUCO">HUANUCO</td><td data-order="YAROWILCA">YAROWILCA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="312887.1">312,887.1</td><td data-order="19897">19,897</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="98">98</td><td data-order="ICA">ICA</td><td data-order="NAZCA">NAZCA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="399892.4">399,892.4</td><td data-order="69157">69,157</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="99">99</td><td data-order="ICA">ICA</td><td data-order="ICA">ICA</td><td data-order="2020">2,020</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="194095.6">194,095.6</td><td data-order="391519">391,519</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="100">100</td><td data-order="ICA">ICA</td><td data-order="PALPA">PALPA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="194095.6">194,095.6</td><td data-order="13232">13,232</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="101">101</td><td data-order="ICA">ICA</td><td data-order="PISCO">PISCO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="395269.6">395,269.6</td><td data-order="150744">150,744</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="102">102</td><td data-order="ICA">ICA</td><td data-order="CHINCHA">CHINCHA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="451700.8">451,700.8</td><td data-order="226113">226,113</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="103">103</td><td data-order="JUNIN">JUNIN</td><td data-order="YAULI">YAULI</td><td data-order="2004">2,004</td><td data-order="2005-2015">2005-2015</td><td data-order="2005">2,005</td><td data-order="2015">2,015</td><td data-order="10">10</td><td data-order="Vigente Des.">Vigente Des.</td><td data-order="173562.6">173,562.6</td><td data-order="40390">40,390</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="104">104</td><td data-order="JUNIN">JUNIN</td><td data-order="SATIPO">SATIPO</td><td data-order="2011">2,011</td><td data-order="2011-2021">2011-2021</td><td data-order="2011">2,011</td><td data-order="2021">2,021</td><td data-order="10">10</td><td data-order="Vigente Des.">Vigente Des.</td><td data-order="3898238.3">3,898,238.3</td><td data-order="203985">203,985</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="105">105</td><td data-order="JUNIN">JUNIN</td><td data-order="CHANCHAMAYO">CHANCHAMAYO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="467823.5">467,823.5</td><td data-order="151489">151,489</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="106">106</td><td data-order="JUNIN">JUNIN</td><td data-order="CONCEPCION">CONCEPCION</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="115476.7">115,476.7</td><td data-order="55591">55,591</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="107">107</td><td data-order="JUNIN">JUNIN</td><td data-order="HUANCAYO">HUANCAYO</td><td data-order="2020">2,020</td><td data-order="2017-2037">2017-2037</td><td data-order="2017">2,017</td><td data-order="2037">2,037</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="115476.7">115,476.7</td><td data-order="545615">545,615</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="108">108</td><td data-order="JUNIN">JUNIN</td><td data-order="JAUJA">JAUJA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="467823.5">467,823.5</td><td data-order="83257">83,257</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="109">109</td><td data-order="JUNIN">JUNIN</td><td data-order="JUNIN">JUNIN</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="467823.5">467,823.5</td><td data-order="23133">23,133</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="110">110</td><td data-order="JUNIN">JUNIN</td><td data-order="TARMA">TARMA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="467823.5">467,823.5</td><td data-order="89590">89,590</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="111">111</td><td data-order="JUNIN">JUNIN</td><td data-order="CHUPACA">CHUPACA</td><td data-order="2017">2,017</td><td data-order="2016-2026">2016-2026</td><td data-order="2016">2,016</td><td data-order="2026">2,026</td><td data-order="10">10</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="115476.7">115,476.7</td><td data-order="52988">52,988</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="112">112</td><td data-order="LA LIBERTAD">LA LIBERTAD</td><td data-order="PACASMAYO">PACASMAYO</td><td data-order="2021">2,021</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="265318.6">265,318.6</td><td data-order="102897">102,897</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="113">113</td><td data-order="LA LIBERTAD">LA LIBERTAD</td><td data-order="VIRU">VIRU</td><td data-order="2021">2,021</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="111242.4">111,242.4</td><td data-order="92324">92,324</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="114">114</td><td data-order="LA LIBERTAD">LA LIBERTAD</td><td data-order="ASCOPE">ASCOPE</td><td data-order="2021">2,021</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="265318.6">265,318.6</td><td data-order="115786">115,786</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="115">115</td><td data-order="LA LIBERTAD">LA LIBERTAD</td><td data-order="BOLIVAR">BOLIVAR</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="173631.0">173,631.0</td><td data-order="14457">14,457</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="116">116</td><td data-order="LA LIBERTAD">LA LIBERTAD</td><td data-order="CHEPEN">CHEPEN</td><td data-order="2021">2,021</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="115282.3">115,282.3</td><td data-order="78418">78,418</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="117">117</td><td data-order="LA LIBERTAD">LA LIBERTAD</td><td data-order="GRAN CHIMU">GRAN CHIMU</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="265318.6">265,318.6</td><td data-order="26892">26,892</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="118">118</td><td data-order="LA LIBERTAD">LA LIBERTAD</td><td data-order="JULCAN">JULCAN</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="111242.4">111,242.4</td><td data-order="28024">28,024</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="119">119</td><td data-order="LA LIBERTAD">LA LIBERTAD</td><td data-order="OTUZCO">OTUZCO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="265318.6">265,318.6</td><td data-order="77862">77,862</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="120">120</td><td data-order="LA LIBERTAD">LA LIBERTAD</td><td data-order="PATAZ">PATAZ</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="173631.0">173,631.0</td><td data-order="76103">76,103</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="121">121</td><td data-order="LA LIBERTAD">LA LIBERTAD</td><td data-order="SANTIAGO DE CHUCO">SANTIAGO DE CHUCO</td><td data-order="2021">2,021</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="111242.4">111,242.4</td><td data-order="50896">50,896</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="122">122</td><td data-order="LA LIBERTAD">LA LIBERTAD</td><td data-order="TRUJILLO">TRUJILLO</td><td data-order="2021">2,021</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="265318.6">265,318.6</td><td data-order="970016">970,016</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="123">123</td><td data-order="LA LIBERTAD">LA LIBERTAD</td><td data-order="SANCHEZ CARRION">SANCHEZ CARRION</td><td data-order="2016">2,016</td><td data-order="2016-2026">2016-2026</td><td data-order="2016">2,016</td><td data-order="2026">2,026</td><td data-order="10">10</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="173631.0">173,631.0</td><td data-order="144405">144,405</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="124">124</td><td data-order="LAMBAYEQUE">LAMBAYEQUE</td><td data-order="CHICLAYO">CHICLAYO</td><td data-order="2024">2,024</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="115282.3">115,282.3</td><td data-order="799675">799,675</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="125">125</td><td data-order="LAMBAYEQUE">LAMBAYEQUE</td><td data-order="FERREÑAFE">FERREÑAFE</td><td data-order="2021">2,021</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="115282.3">115,282.3</td><td data-order="97415">97,415</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="126">126</td><td data-order="LAMBAYEQUE">LAMBAYEQUE</td><td data-order="LAMBAYEQUE">LAMBAYEQUE</td><td data-order="2016">2,016</td><td data-order="2016-2026">2016-2026</td><td data-order="2016">2,016</td><td data-order="2026">2,026</td><td data-order="10">10</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="115282.3">115,282.3</td><td data-order="300170">300,170</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="127">127</td><td data-order="LIMA">LIMA</td><td data-order="CAÑETE">CAÑETE</td><td data-order="1995">1,995</td><td></td><td></td><td></td><td></td><td data-order="Culminado">Culminado</td><td data-order="451700.8">451,700.8</td><td data-order="11548">11,548</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="128">128</td><td data-order="LIMA">LIMA</td><td data-order="HUARAL">HUARAL</td><td></td><td data-order="2024-2044">2024-2044</td><td data-order="2024">2,024</td><td data-order="2044">2,044</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="173562.6">173,562.6</td><td data-order="183898">183,898</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="129">129</td><td data-order="LIMA">LIMA</td><td data-order="HUAURA">HUAURA</td><td data-order="2014">2,014</td><td data-order="2013-2022">2013-2022</td><td data-order="2013">2,013</td><td data-order="2022">2,022</td><td data-order="9">9</td><td data-order="Vigente Des.">Vigente Des.</td><td data-order="139237.6">139,237.6</td><td data-order="227685">227,685</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="130">130</td><td data-order="LIMA">LIMA</td><td data-order="CANTA">CANTA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="173562.6">173,562.6</td><td data-order="30443">30,443</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="131">131</td><td data-order="LIMA">LIMA</td><td data-order="HUAROCHIRI">HUAROCHIRI</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="173562.6">173,562.6</td><td data-order="58145">58,145</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="132">132</td><td data-order="LIMA">LIMA</td><td data-order="LIMA">LIMA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="14041.7">14,041.7</td><td data-order="8574974">8,574,974</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="133">133</td><td data-order="LIMA">LIMA</td><td data-order="BARRANCA">BARRANCA</td><td data-order="2020">2,020</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="139237.6">139,237.6</td><td data-order="144381">144,381</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="134">134</td><td data-order="LIMA">LIMA</td><td data-order="OYON">OYON</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="312887.1">312,887.1</td><td data-order="17739">17,739</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="135">135</td><td data-order="LIMA">LIMA</td><td data-order="CAJATAMBO">CAJATAMBO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="139237.6">139,237.6</td><td data-order="6559">6,559</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="136">136</td><td data-order="LIMA">LIMA</td><td data-order="YAUYOS">YAUYOS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="451700.8">451,700.8</td><td data-order="20463">20,463</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="137">137</td><td data-order="LORETO">LORETO</td><td data-order="MARISCAL RAMON CASTILLA">MARISCAL RAMON CASTILLA</td><td data-order="2011">2,011</td><td data-order="2011-2030">2011-2030</td><td data-order="2011">2,011</td><td data-order="2030">2,030</td><td data-order="19">19</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="3761268.4">3,761,268.4</td><td data-order="49072">49,072</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="138">138</td><td data-order="LORETO">LORETO</td><td data-order="PUTUMAYO">PUTUMAYO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="3761268.4">3,761,268.4</td><td data-order="7780">7,780</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="139">139</td><td data-order="LORETO">LORETO</td><td data-order="DATEM DEL MARAÑON">DATEM DEL MARAÑON</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="1923069.3">1,923,069.3</td><td data-order="48482">48,482</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="140">140</td><td data-order="LORETO">LORETO</td><td data-order="ALTO AMAZONAS">ALTO AMAZONAS</td><td data-order="2015">2,015</td><td data-order="2015-2034">2015-2034</td><td data-order="2015">2,015</td><td data-order="2034">2,034</td><td data-order="19">19</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="1923069.3">1,923,069.3</td><td data-order="122725">122,725</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="141">141</td><td data-order="LORETO">LORETO</td><td data-order="LORETO">LORETO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="1923069.3">1,923,069.3</td><td data-order="62437">62,437</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="142">142</td><td data-order="LORETO">LORETO</td><td data-order="MAYNAS">MAYNAS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="1923069.3">1,923,069.3</td><td data-order="479866">479,866</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="143">143</td><td data-order="LORETO">LORETO</td><td data-order="REQUENA">REQUENA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="1923069.3">1,923,069.3</td><td data-order="58511">58,511</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="144">144</td><td data-order="LORETO">LORETO</td><td data-order="UCAYALI">UCAYALI</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="805161.2">805,161.2</td><td data-order="54637">54,637</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="145">145</td><td data-order="MADRE DE DIOS">MADRE DE DIOS</td><td data-order="TAMBOPATA">TAMBOPATA</td><td data-order="2014">2,014</td><td data-order="2014-2026">2014-2026</td><td data-order="2014">2,014</td><td data-order="2026">2,026</td><td data-order="12">12</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="3898238.3">3,898,238.3</td><td data-order="111474">111,474</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="146">146</td><td data-order="MADRE DE DIOS">MADRE DE DIOS</td><td data-order="MANU">MANU</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="3898238.3">3,898,238.3</td><td data-order="18549">18,549</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="147">147</td><td data-order="MADRE DE DIOS">MADRE DE DIOS</td><td data-order="TAHUAMANU">TAHUAMANU</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="3898238.3">3,898,238.3</td><td data-order="11047">11,047</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="148">148</td><td data-order="MOQUEGUA">MOQUEGUA</td><td data-order="ILO">ILO</td><td data-order="2021">2,021</td><td data-order="2020-2039">2020-2039</td><td data-order="2020">2,020</td><td data-order="2039">2,039</td><td data-order="19">19</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="136344.8">136,344.8</td><td data-order="74649">74,649</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="149">149</td><td data-order="MOQUEGUA">MOQUEGUA</td><td data-order="MARISCAL NIETO">MARISCAL NIETO</td><td data-order="2006">2,006</td><td data-order="2006-2025">2006-2025</td><td data-order="2006">2,006</td><td data-order="2025">2,025</td><td data-order="19">19</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="232161.6">232,161.6</td><td data-order="85349">85,349</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="150">150</td><td data-order="MOQUEGUA">MOQUEGUA</td><td data-order="GENERAL SANCHEZ CERRO">GENERAL SANCHEZ CERRO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="962246.9">962,246.9</td><td data-order="14865">14,865</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="151">151</td><td data-order="P.C.CALLAO">P.C.CALLAO</td><td data-order="CALLAO">CALLAO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="14041.7">14,041.7</td><td data-order="994494">994,494</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="152">152</td><td data-order="PASCO">PASCO</td><td data-order="PASCO">PASCO</td><td data-order="2024">2,024</td><td data-order="2023-2043">2023-2043</td><td data-order="2023">2,023</td><td data-order="2043">2,043</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="157174.5">157,174.5</td><td data-order="123015">123,015</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="153">153</td><td data-order="PASCO">PASCO</td><td data-order="OXAPAMPA">OXAPAMPA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="3898238.3">3,898,238.3</td><td data-order="87470">87,470</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="154">154</td><td data-order="PASCO">PASCO</td><td data-order="DANIEL ALCIDES CARRION">DANIEL ALCIDES CARRION</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="157174.5">157,174.5</td><td data-order="43580">43,580</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="155">155</td><td data-order="PIURA">PIURA</td><td data-order="AYABACA">AYABACA</td><td data-order="2015">2,015</td><td></td><td></td><td></td><td></td><td data-order="Culminado">Culminado</td><td data-order="522838.1">522,838.1</td><td data-order="119287">119,287</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="156">156</td><td data-order="PIURA">PIURA</td><td data-order="MORROPON">MORROPON</td><td data-order="2020">2,020</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="522838.1">522,838.1</td><td data-order="162027">162,027</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="157">157</td><td data-order="PIURA">PIURA</td><td data-order="PIURA">PIURA</td><td data-order="2023">2,023</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="522838.1">522,838.1</td><td data-order="799321">799,321</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="158">158</td><td data-order="PIURA">PIURA</td><td data-order="SECHURA">SECHURA</td><td></td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Culminado">Culminado</td><td data-order="334599.1">334,599.1</td><td data-order="79177">79,177</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="159">159</td><td data-order="PIURA">PIURA</td><td data-order="TALARA">TALARA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="214653.6">214,653.6</td><td data-order="144150">144,150</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="160">160</td><td data-order="PIURA">PIURA</td><td data-order="HUANCABAMBA">HUANCABAMBA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="522838.1">522,838.1</td><td data-order="111501">111,501</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="161">161</td><td data-order="PIURA">PIURA</td><td data-order="PAITA">PAITA</td><td data-order="2023">2,023</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="170992.3">170,992.3</td><td data-order="129892">129,892</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="162">162</td><td data-order="PIURA">PIURA</td><td data-order="SULLANA">SULLANA</td><td data-order="2020">2,020</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="522838.1">522,838.1</td><td data-order="311454">311,454</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="163">163</td><td data-order="PUNO">PUNO</td><td data-order="SANDIA">SANDIA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="509762.1">509,762.1</td><td data-order="50742">50,742</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="164">164</td><td data-order="PUNO">PUNO</td><td data-order="CHUCUITO">CHUCUITO</td><td data-order="2017">2,017</td><td></td><td></td><td></td><td></td><td data-order="Culminado">Culminado</td><td data-order="397892.2">397,892.2</td><td data-order="89002">89,002</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="165">165</td><td data-order="PUNO">PUNO</td><td data-order="SAN ROMAN">SAN ROMAN</td><td data-order="2016">2,016</td><td data-order="2016-2035">2016-2035</td><td data-order="2016">2,016</td><td data-order="2035">2,035</td><td data-order="19">19</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="962246.9">962,246.9</td><td data-order="307417">307,417</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="166">166</td><td data-order="PUNO">PUNO</td><td data-order="AZANGARO">AZANGARO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="509762.1">509,762.1</td><td data-order="110392">110,392</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="167">167</td><td data-order="PUNO">PUNO</td><td data-order="CARABAYA">CARABAYA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="509762.1">509,762.1</td><td data-order="73322">73,322</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="168">168</td><td data-order="PUNO">PUNO</td><td data-order="EL COLLAO">EL COLLAO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="232161.6">232,161.6</td><td data-order="63878">63,878</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="169">169</td><td data-order="PUNO">PUNO</td><td data-order="HUANCANE">HUANCANE</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="509762.1">509,762.1</td><td data-order="57651">57,651</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="170">170</td><td data-order="PUNO">PUNO</td><td data-order="LAMPA">LAMPA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="509762.1">509,762.1</td><td data-order="40856">40,856</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="171">171</td><td data-order="PUNO">PUNO</td><td data-order="MELGAR">MELGAR</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="509762.1">509,762.1</td><td data-order="67138">67,138</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="172">172</td><td data-order="PUNO">PUNO</td><td data-order="MOHO">MOHO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="509762.1">509,762.1</td><td data-order="19753">19,753</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="173">173</td><td data-order="PUNO">PUNO</td><td data-order="PUNO">PUNO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="232161.6">232,161.6</td><td data-order="219494">219,494</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="174">174</td><td data-order="PUNO">PUNO</td><td data-order="SAN ANTONIO DE PUTINA">SAN ANTONIO DE PUTINA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="509762.1">509,762.1</td><td data-order="36113">36,113</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="175">175</td><td data-order="PUNO">PUNO</td><td data-order="YUNGUYO">YUNGUYO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="397892.2">397,892.2</td><td data-order="36939">36,939</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="176">176</td><td data-order="SAN MARTIN">SAN MARTIN</td><td data-order="SAN MARTIN">SAN MARTIN</td><td data-order="2020">2,020</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Aprobado con AC/RA">Aprobado con AC/RA</td><td data-order="1923069.3">1,923,069.3</td><td data-order="193095">193,095</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="177">177</td><td data-order="SAN MARTIN">SAN MARTIN</td><td data-order="MOYOBAMBA">MOYOBAMBA</td><td data-order="2014">2,014</td><td data-order="2012-2031">2012-2031</td><td data-order="2012">2,012</td><td data-order="2031">2,031</td><td data-order="19">19</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="1923069.3">1,923,069.3</td><td data-order="122365">122,365</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="178">178</td><td data-order="SAN MARTIN">SAN MARTIN</td><td data-order="BELLAVISTA">BELLAVISTA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="805161.2">805,161.2</td><td data-order="55033">55,033</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="179">179</td><td data-order="SAN MARTIN">SAN MARTIN</td><td data-order="EL DORADO">EL DORADO</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="805161.2">805,161.2</td><td data-order="36752">36,752</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="180">180</td><td data-order="SAN MARTIN">SAN MARTIN</td><td data-order="HUALLAGA">HUALLAGA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="805161.2">805,161.2</td><td data-order="27506">27,506</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="181">181</td><td data-order="SAN MARTIN">SAN MARTIN</td><td data-order="LAMAS">LAMAS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="1923069.3">1,923,069.3</td><td data-order="81521">81,521</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="182">182</td><td data-order="SAN MARTIN">SAN MARTIN</td><td data-order="MARISCAL CACERES">MARISCAL CACERES</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="805161.2">805,161.2</td><td data-order="64626">64,626</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="183">183</td><td data-order="SAN MARTIN">SAN MARTIN</td><td data-order="PICOTA">PICOTA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="805161.2">805,161.2</td><td data-order="40545">40,545</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="184">184</td><td data-order="SAN MARTIN">SAN MARTIN</td><td data-order="RIOJA">RIOJA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="283842.1">283,842.1</td><td data-order="122544">122,544</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="185">185</td><td data-order="SAN MARTIN">SAN MARTIN</td><td data-order="TOCACHE">TOCACHE</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="805161.2">805,161.2</td><td data-order="69394">69,394</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="186">186</td><td data-order="TACNA">TACNA</td><td data-order="JORGE BASADRE">JORGE BASADRE</td><td data-order="2012">2,012</td><td data-order="2012-2031">2012-2031</td><td data-order="2012">2,012</td><td data-order="2031">2,031</td><td data-order="19">19</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="232161.6">232,161.6</td><td data-order="10773">10,773</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="187">187</td><td data-order="TACNA">TACNA</td><td data-order="TARATA">TARATA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="232161.6">232,161.6</td><td data-order="6094">6,094</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="188">188</td><td data-order="TACNA">TACNA</td><td data-order="TACNA">TACNA</td><td data-order="2015">2,015</td><td data-order="2015-2025">2015-2025</td><td data-order="2015">2,015</td><td data-order="2025">2,025</td><td data-order="10">10</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="232161.6">232,161.6</td><td data-order="306363">306,363</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="189">189</td><td data-order="TACNA">TACNA</td><td data-order="CANDARAVE">CANDARAVE</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="232161.6">232,161.6</td><td data-order="6102">6,102</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="190">190</td><td data-order="TUMBES">TUMBES</td><td data-order="TUMBES">TUMBES</td><td data-order="2020">2,020</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="214653.6">214,653.6</td><td data-order="154962">154,962</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="191">191</td><td data-order="TUMBES">TUMBES</td><td data-order="ZARUMILLA">ZARUMILLA</td><td data-order="2014">2,014</td><td data-order="2013-2022">2013-2022</td><td data-order="2013">2,013</td><td data-order="2022">2,022</td><td data-order="9">9</td><td data-order="Vigente Des.">Vigente Des.</td><td data-order="214653.6">214,653.6</td><td data-order="48844">48,844</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="192">192</td><td data-order="TUMBES">TUMBES</td><td data-order="CONTRALMIRANTE VILLAR">CONTRALMIRANTE VILLAR</td><td data-order="2020">2,020</td><td data-order="2020-2040">2020-2040</td><td data-order="2020">2,020</td><td data-order="2040">2,040</td><td data-order="20">20</td><td data-order="Vigente Act.">Vigente Act.</td><td data-order="214653.6">214,653.6</td><td data-order="21057">21,057</td><td data-order="1">Sí</td><td data-order="0">No</td></tr><tr><td data-order="193">193</td><td data-order="UCAYALI">UCAYALI</td><td data-order="ATALAYA">ATALAYA</td><td></td><td></td><td></td><td></td><td></td><td data-order="Sin Registro">Sin Registro</td><td data-order="3898238.3">3,898,238.3</td><td data-order="49324">49,324</td><td data-order="0">No</td><td data-order="0">No</td></tr><tr><td data-order="194">194</td><td data-order="UCAYALI">UCAYALI</td><td data-order="PADRE ABAD">PADRE ABAD</td><td data-order="2009">2,009</td><td data-order="2009-2018">2009-2018</td><td data-order="2009">2,009</td><td data-order="2018">2,018</td><td data-order="9">9</td><td data-order="Vigente Des.">Vigente Des.</td><td data-order="3898238.3">3,898,238.3</td><td data-order="60107">60,107</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="195">195</td><td data-order="UCAYALI">UCAYALI</td><td data-order="CORONEL PORTILLO">CORONEL PORTILLO</td><td data-order="2006">2,006</td><td></td><td></td><td></td><td></td><td data-order="Vigente Des.">Vigente Des.</td><td data-order="3898238.3">3,898,238.3</td><td data-order="384168">384,168</td><td data-order="0">No</td><td data-order="1">Sí</td></tr><tr><td data-order="196">196</td><td data-order="UCAYALI">UCAYALI</td><td data-order="PURUS">PURUS</td><td></td><td></td><td></td><td></td><td></td><td data-order="Elaboración S/A.T.">Elaboración S/A.T.</td><td data-order="3898238.3">3,898,238.3</td><td data-order="2860">2,860</td><td data-order="0">No</td><td data-order="0">No</td></tr>
+      </tbody>
+    </table>
+    
+      </div>
+    </section>
+
+    <section class="section fade-in">
+      <div class="footer-note">
+        <strong>Fuente:</strong> <a href="https://www.datosabiertos.gob.pe/dataset/estado-de-planes-de-acondicionamiento-territorial" target="_blank" rel="noopener noreferrer">https://www.datosabiertos.gob.pe/dataset/estado-de-planes-de-acondicionamiento-territorial</a>
+        <br />
+        <strong>Elaborado por:</strong> Noam López Villanes
+      </div>
+    </section>
+  </main>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script>
+    window.PAT_CHARTS = {"status_donut": {"data": [{"type": "pie", "labels": ["Vigente Act.", "Vigente Des.", "Elaboración S/A.T.", "Culminado", "Aprobado con AC/RA", "Sin Registro"], "values": [54, 9, 34, 5, 1, 93], "hole": 0.58, "sort": false, "direction": "clockwise", "textinfo": "label+percent", "textposition": "inside", "marker": {"colors": ["#4F8F7B", "#C58A4A", "#6E86A6", "#8C7A6B", "#47566A", "#B9C1C8"]}, "hovertemplate": "<b>%{label}</b><br>Registros: %{value}<br>%{percent}<extra></extra>"}], "layout": {"margin": {"l": 10, "r": 10, "t": 15, "b": 10}, "showlegend": true, "legend": {"orientation": "h", "y": -0.05, "x": 0}, "paper_bgcolor": "rgba(0,0,0,0)", "plot_bgcolor": "rgba(0,0,0,0)", "font": {"family": "Manrope, sans-serif", "color": "#1F2933"}}}, "flags": {"data": [{"type": "bar", "x": ["MVCS", "MUNIC"], "y": [29, 37], "name": "Sí", "marker": {"color": "#4F8F7B"}, "hovertemplate": "<b>%{x}</b><br>Sí: %{y}<extra></extra>"}, {"type": "bar", "x": ["MVCS", "MUNIC"], "y": [167, 159], "name": "No", "marker": {"color": "#D7DCE0"}, "hovertemplate": "<b>%{x}</b><br>No: %{y}<extra></extra>"}], "layout": {"barmode": "group", "margin": {"l": 30, "r": 10, "t": 10, "b": 40}, "yaxis": {"title": "Registros", "gridcolor": "#edf2f7"}, "paper_bgcolor": "rgba(0,0,0,0)", "plot_bgcolor": "rgba(0,0,0,0)", "font": {"family": "Manrope, sans-serif", "color": "#1F2933"}}}, "area_box": {"data": [{"type": "box", "name": "Vigente Act.", "y": [580779.768612, 580779.768612, 69639.631431, 69639.631431, 101683.93904, 227590.801803, 52824.623768, 227590.801803, 345827.33627, 962246.884848, 962246.884848, 962246.884848, 962246.884848, 92636.673432, 265469.006943, 580779.768612, 173630.955601, 178954.559866, 345827.33627, 345827.33627, 345827.33627, 92636.673432, 805161.210713, 194095.585627, 115476.682908, 115476.682908, 265318.578363, 111242.41241, 265318.578363, 115282.332759, 111242.41241, 265318.578363, 173630.955601, 115282.332759, 115282.332759, 115282.332759, 173562.636701, 139237.619291, 3761268.43136, 1923069.28461, 3898238.3441, 136344.773213, 232161.565198, 157174.533659, 522838.073941, 522838.073941, 170992.262407, 522838.073941, 962246.884848, 1923069.28461, 232161.565198, 232161.565198, 214653.616006, 214653.616006], "boxpoints": "outliers", "marker": {"color": "#4F8F7B"}, "line": {"color": "#4F8F7B"}, "hovertemplate": "<b>%{fullData.name}</b><br>Área: %{y:,.0f} has<extra></extra>"}, {"type": "box", "name": "Vigente Des.", "y": [580779.768612, 345827.33627, 93285.808046, 173562.636701, 3898238.3441, 139237.619291, 214653.616006, 3898238.3441, 3898238.3441], "boxpoints": "outliers", "marker": {"color": "#C58A4A"}, "line": {"color": "#C58A4A"}, "hovertemplate": "<b>%{fullData.name}</b><br>Área: %{y:,.0f} has<extra></extra>"}, {"type": "box", "name": "Elaboración S/A.T.", "y": [55914.815714, 69639.631431, 55914.815714, 345827.33627, 345827.33627, 962246.884848, 186901.959533, 92636.673432, 173630.955601, 173630.955601, 265318.578363, 345827.33627, 92636.673432, 395269.606049, 92636.673432, 92636.673432, 139237.619291, 157174.533659, 157174.533659, 399892.39737, 467823.493473, 467823.493473, 111242.41241, 265318.578363, 14041.689722, 1923069.28461, 1923069.28461, 157174.533659, 509762.105471, 509762.105471, 397892.16905, 805161.210713, 232161.565198, 3898238.3441], "boxpoints": "outliers", "marker": {"color": "#6E86A6"}, "line": {"color": "#6E86A6"}, "hovertemplate": "<b>%{fullData.name}</b><br>Área: %{y:,.0f} has<extra></extra>"}, {"type": "box", "name": "Culminado", "y": [115282.332759, 451700.757243, 522838.073941, 334599.052443, 397892.16905], "boxpoints": "outliers", "marker": {"color": "#8C7A6B"}, "line": {"color": "#8C7A6B"}, "hovertemplate": "<b>%{fullData.name}</b><br>Área: %{y:,.0f} has<extra></extra>"}, {"type": "box", "name": "Aprobado con AC/RA", "y": [1923069.28461], "boxpoints": "outliers", "marker": {"color": "#47566A"}, "line": {"color": "#47566A"}, "hovertemplate": "<b>%{fullData.name}</b><br>Área: %{y:,.0f} has<extra></extra>"}, {"type": "box", "name": "Sin Registro", "y": [283842.079286, 173630.955601, 283842.079286, 173630.955601, 69639.631431, 52824.623768, 52824.623768, 101683.93904, 101683.93904, 55914.815714, 139237.619291, 101683.93904, 101683.93904, 139237.619291, 55914.815714, 345827.33627, 345827.33627, 345827.33627, 345827.33627, 962246.884848, 962246.884848, 283707.91637, 345827.33627, 345827.33627, 345827.33627, 399892.39737, 345827.33627, 186901.959533, 345827.33627, 115282.332759, 178954.559866, 580779.768612, 173630.955601, 173630.955601, 93285.808046, 93285.808046, 93285.808046, 353947.815441, 93285.808046, 93285.808046, 353947.815441, 93285.808046, 92636.673432, 92636.673432, 157174.533659, 157174.533659, 139237.619291, 55914.815714, 55914.815714, 3898238.3441, 312887.065926, 194095.585627, 395269.606049, 451700.757243, 467823.493473, 115476.682908, 467823.493473, 173630.955601, 265318.578363, 173630.955601, 173562.636701, 173562.636701, 312887.065926, 139237.619291, 451700.757243, 3761268.43136, 1923069.28461, 1923069.28461, 805161.210713, 3898238.3441, 3898238.3441, 962246.884848, 14041.689722, 3898238.3441, 214653.616006, 522838.073941, 509762.105471, 509762.105471, 509762.105471, 232161.565198, 509762.105471, 509762.105471, 232161.565198, 509762.105471, 805161.210713, 805161.210713, 1923069.28461, 805161.210713, 805161.210713, 283842.079286, 805161.210713, 232161.565198, 3898238.3441], "boxpoints": "outliers", "marker": {"color": "#B9C1C8"}, "line": {"color": "#B9C1C8"}, "hovertemplate": "<b>%{fullData.name}</b><br>Área: %{y:,.0f} has<extra></extra>"}], "layout": {"margin": {"l": 40, "r": 10, "t": 10, "b": 50}, "yaxis": {"title": "Área (hectáreas)", "gridcolor": "#edf2f7"}, "paper_bgcolor": "rgba(0,0,0,0)", "plot_bgcolor": "rgba(0,0,0,0)", "font": {"family": "Manrope, sans-serif", "color": "#1F2933"}, "boxmode": "group"}}, "dept_bar": {"data": [{"type": "bar", "orientation": "h", "y": ["P.C.CALLAO", "LAMBAYEQUE", "TUMBES", "MADRE DE DIOS", "MOQUEGUA", "PASCO", "UCAYALI", "TACNA", "ICA", "APURIMAC", "HUANCAVELICA", "AMAZONAS", "PIURA", "LORETO", "AREQUIPA", "JUNIN", "SAN MARTIN", "LIMA", "HUANUCO", "AYACUCHO", "LA LIBERTAD", "CUSCO", "CAJAMARCA", "PUNO", "ANCASH"], "x": [1, 3, 3, 3, 3, 3, 4, 4, 5, 7, 7, 7, 8, 8, 8, 9, 10, 10, 11, 11, 12, 13, 13, 13, 20], "marker": {"color": "#6E86A6"}, "hovertemplate": "<b>%{y}</b><br>Registros: %{x}<extra></extra>"}], "layout": {"margin": {"l": 120, "r": 20, "t": 10, "b": 35}, "xaxis": {"title": "Registros", "gridcolor": "#edf2f7"}, "paper_bgcolor": "rgba(0,0,0,0)", "plot_bgcolor": "rgba(0,0,0,0)", "font": {"family": "Manrope, sans-serif", "color": "#1F2933"}}}, "stacked_departments": {"data": [{"type": "bar", "x": ["ANCASH", "PUNO", "CAJAMARCA", "CUSCO", "LA LIBERTAD", "AYACUCHO", "HUANUCO", "LIMA", "SAN MARTIN", "JUNIN"], "y": [6, 1, 4, 3, 7, 1, 1, 2, 1, 2], "name": "Vigente Act.", "marker": {"color": "#4F8F7B"}, "hovertemplate": "<b>%{x}</b><br>Status: Vigente Act.<br>Registros: %{y}<extra></extra>"}, {"type": "bar", "x": ["ANCASH", "PUNO", "CAJAMARCA", "CUSCO", "LA LIBERTAD", "AYACUCHO", "HUANUCO", "LIMA", "SAN MARTIN", "JUNIN"], "y": [0, 0, 0, 1, 0, 0, 0, 1, 0, 2], "name": "Vigente Des.", "marker": {"color": "#C58A4A"}, "hovertemplate": "<b>%{x}</b><br>Status: Vigente Des.<br>Registros: %{y}<extra></extra>"}, {"type": "bar", "x": ["ANCASH", "PUNO", "CAJAMARCA", "CUSCO", "LA LIBERTAD", "AYACUCHO", "HUANUCO", "LIMA", "SAN MARTIN", "JUNIN"], "y": [3, 3, 3, 1, 2, 2, 3, 1, 1, 2], "name": "Elaboración S/A.T.", "marker": {"color": "#6E86A6"}, "hovertemplate": "<b>%{x}</b><br>Status: Elaboración S/A.T.<br>Registros: %{y}<extra></extra>"}, {"type": "bar", "x": ["ANCASH", "PUNO", "CAJAMARCA", "CUSCO", "LA LIBERTAD", "AYACUCHO", "HUANUCO", "LIMA", "SAN MARTIN", "JUNIN"], "y": [0, 1, 1, 0, 0, 0, 0, 1, 0, 0], "name": "Culminado", "marker": {"color": "#8C7A6B"}, "hovertemplate": "<b>%{x}</b><br>Status: Culminado<br>Registros: %{y}<extra></extra>"}, {"type": "bar", "x": ["ANCASH", "PUNO", "CAJAMARCA", "CUSCO", "LA LIBERTAD", "AYACUCHO", "HUANUCO", "LIMA", "SAN MARTIN", "JUNIN"], "y": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0], "name": "Aprobado con AC/RA", "marker": {"color": "#47566A"}, "hovertemplate": "<b>%{x}</b><br>Status: Aprobado con AC/RA<br>Registros: %{y}<extra></extra>"}, {"type": "bar", "x": ["ANCASH", "PUNO", "CAJAMARCA", "CUSCO", "LA LIBERTAD", "AYACUCHO", "HUANUCO", "LIMA", "SAN MARTIN", "JUNIN"], "y": [11, 8, 5, 8, 3, 8, 7, 5, 7, 3], "name": "Sin Registro", "marker": {"color": "#B9C1C8"}, "hovertemplate": "<b>%{x}</b><br>Status: Sin Registro<br>Registros: %{y}<extra></extra>"}], "layout": {"barmode": "stack", "margin": {"l": 35, "r": 10, "t": 10, "b": 90}, "yaxis": {"title": "Registros", "gridcolor": "#edf2f7"}, "xaxis": {"tickangle": -25}, "paper_bgcolor": "rgba(0,0,0,0)", "plot_bgcolor": "rgba(0,0,0,0)", "font": {"family": "Manrope, sans-serif", "color": "#1F2933"}, "legend": {"orientation": "h", "y": 1.05, "x": 0}}}, "timeline_years": {"data": [{"type": "bar", "x": [1995, 2004, 2006, 2007, 2009, 2011, 2012, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024], "y": [1, 1, 2, 1, 2, 3, 2, 6, 5, 7, 4, 1, 1, 12, 9, 3, 4, 3], "marker": {"color": "#6E86A6"}, "text": [1, 1, 2, 1, 2, 3, 2, 6, 5, 7, 4, 1, 1, 12, 9, 3, 4, 3], "textposition": "outside", "hovertemplate": "<b>%{x}</b><br>Registros: %{y}<extra></extra>"}], "layout": {"margin": {"l": 40, "r": 10, "t": 10, "b": 55}, "xaxis": {"title": "Año", "dtick": 1}, "yaxis": {"title": "Registros", "gridcolor": "#edf2f7"}, "paper_bgcolor": "rgba(0,0,0,0)", "plot_bgcolor": "rgba(0,0,0,0)", "font": {"family": "Manrope, sans-serif", "color": "#1F2933"}}}, "vigency": {"data": [{"type": "bar", "x": [2004, 2005, 2006, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024], "y": [1, 1, 1, 2, 1, 2, 3, 3, 3, 3, 8, 3, 2, 25, 1, 2, 1, 1], "name": "Inicio", "marker": {"color": "#4F8F7B"}, "hovertemplate": "<b>Inicio %{x}</b><br>Registros: %{y}<extra></extra>"}, {"type": "bar", "x": [2015, 2018, 2021, 2022, 2023, 2025, 2026, 2028, 2029, 2030, 2031, 2033, 2034, 2035, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044], "y": [1, 1, 2, 3, 1, 4, 5, 1, 1, 1, 3, 1, 1, 5, 2, 2, 1, 23, 1, 2, 1, 1], "name": "Fin", "marker": {"color": "#C58A4A"}, "hovertemplate": "<b>Fin %{x}</b><br>Registros: %{y}<extra></extra>"}], "layout": {"barmode": "group", "margin": {"l": 35, "r": 10, "t": 10, "b": 55}, "xaxis": {"title": "Año", "dtick": 1}, "yaxis": {"title": "Registros", "gridcolor": "#edf2f7"}, "paper_bgcolor": "rgba(0,0,0,0)", "plot_bgcolor": "rgba(0,0,0,0)", "font": {"family": "Manrope, sans-serif", "color": "#1F2933"}, "legend": {"orientation": "h", "y": 1.08, "x": 0}}}, "scatter": {"data": [{"type": "scatter", "mode": "markers", "name": "Vigente Act.", "x": [580779.768612, 580779.768612, 69639.631431, 69639.631431, 101683.93904, 227590.801803, 52824.623768, 227590.801803, 345827.33627, 962246.884848, 962246.884848, 962246.884848, 962246.884848, 92636.673432, 265469.006943, 580779.768612, 173630.955601, 178954.559866, 345827.33627, 345827.33627, 345827.33627, 92636.673432, 805161.210713, 194095.585627, 115476.682908, 115476.682908, 265318.578363, 111242.41241, 265318.578363, 115282.332759, 111242.41241, 265318.578363, 173630.955601, 115282.332759, 115282.332759, 115282.332759, 173562.636701, 139237.619291, 3761268.43136, 1923069.28461, 3898238.3441, 136344.773213, 232161.565198, 157174.533659, 522838.073941, 522838.073941, 170992.262407, 522838.073941, 962246.884848, 1923069.28461, 232161.565198, 232161.565198, 214653.616006, 214653.616006], "y": [42470, 107237, 163936, 30560, 26971, 435807, 50841, 50989, 11310, 86771, 59370, 33629, 52034, 282194, 120723, 130620, 75687, 21102, 56206, 60739, 447588, 81403, 127793, 391519, 545615, 52988, 102897, 92324, 115786, 78418, 50896, 970016, 144405, 799675, 97415, 300170, 183898, 144381, 49072, 122725, 111474, 74649, 85349, 123015, 162027, 799321, 129892, 311454, 307417, 122365, 10773, 306363, 154962, 21057], "text": ["AMAZONAS", "AMAZONAS", "ANCASH", "ANCASH", "ANCASH", "ANCASH", "ANCASH", "ANCASH", "APURIMAC", "AREQUIPA", "AREQUIPA", "AREQUIPA", "AREQUIPA", "AYACUCHO", "CAJAMARCA", "CAJAMARCA", "CAJAMARCA", "CAJAMARCA", "CUSCO", "CUSCO", "CUSCO", "HUANCAVELICA", "HUANUCO", "ICA", "JUNIN", "JUNIN", "LA LIBERTAD", "LA LIBERTAD", "LA LIBERTAD", "LA LIBERTAD", "LA LIBERTAD", "LA LIBERTAD", "LA LIBERTAD", "LAMBAYEQUE", "LAMBAYEQUE", "LAMBAYEQUE", "LIMA", "LIMA", "LORETO", "LORETO", "MADRE DE DIOS", "MOQUEGUA", "MOQUEGUA", "PASCO", "PIURA", "PIURA", "PIURA", "PIURA", "PUNO", "SAN MARTIN", "TACNA", "TACNA", "TUMBES", "TUMBES"], "customdata": ["CONDORCANQUI", "UTCUBAMBA", "HUARAZ", "HUARMEY", "SIHUAS", "SANTA", "YUNGAY", "CASMA", "ANTABAMBA", "CAYLLOMA", "CAMANA", "CASTILLA", "ISLAY", "HUAMANGA", "CUTERVO", "SAN IGNACIO", "CAJABAMBA", "SAN PABLO", "ANTA", "URUBAMBA", "CUSCO", "TAYACAJA", "LEONCIO PRADO", "ICA", "HUANCAYO", "CHUPACA", "PACASMAYO", "VIRU", "ASCOPE", "CHEPEN", "SANTIAGO DE CHUCO", "TRUJILLO", "SANCHEZ CARRION", "CHICLAYO", "FERREÑAFE", "LAMBAYEQUE", "HUARAL", "BARRANCA", "MARISCAL RAMON CASTILLA", "ALTO AMAZONAS", "TAMBOPATA", "ILO", "MARISCAL NIETO", "PASCO", "MORROPON", "PIURA", "PAITA", "SULLANA", "SAN ROMAN", "MOYOBAMBA", "JORGE BASADRE", "TACNA", "TUMBES", "CONTRALMIRANTE VILLAR"], "marker": {"size": 10, "opacity": 0.78, "color": "#4F8F7B", "line": {"width": 0.5, "color": "#ffffff"}}, "hovertemplate": "<b>%{text}</b><br>%{customdata}<br>Área: %{x:,.0f} has<br>Población: %{y:,.0f}<extra></extra>"}, {"type": "scatter", "mode": "markers", "name": "Vigente Des.", "x": [580779.768612, 345827.33627, 93285.808046, 173562.636701, 3898238.3441, 139237.619291, 214653.616006, 3898238.3441, 3898238.3441], "y": [74100, 110520, 57582, 40390, 203985, 227685, 48844, 60107, 384168], "text": ["AMAZONAS", "APURIMAC", "CUSCO", "JUNIN", "JUNIN", "LIMA", "TUMBES", "UCAYALI", "UCAYALI"], "customdata": ["BAGUA", "ABANCAY", "ESPINAR", "YAULI", "SATIPO", "HUAURA", "ZARUMILLA", "PADRE ABAD", "CORONEL PORTILLO"], "marker": {"size": 10, "opacity": 0.78, "color": "#C58A4A", "line": {"width": 0.5, "color": "#ffffff"}}, "hovertemplate": "<b>%{text}</b><br>%{customdata}<br>Área: %{x:,.0f} has<br>Población: %{y:,.0f}<extra></extra>"}, {"type": "scatter", "mode": "markers", "name": "Elaboración S/A.T.", "x": [55914.815714, 69639.631431, 55914.815714, 345827.33627, 345827.33627, 962246.884848, 186901.959533, 92636.673432, 173630.955601, 173630.955601, 265318.578363, 345827.33627, 92636.673432, 395269.606049, 92636.673432, 92636.673432, 139237.619291, 157174.533659, 157174.533659, 399892.39737, 467823.493473, 467823.493473, 111242.41241, 265318.578363, 14041.689722, 1923069.28461, 1923069.28461, 157174.533659, 509762.105471, 509762.105471, 397892.16905, 805161.210713, 232161.565198, 3898238.3441], "y": [58714, 17185, 13650, 45247, 12827, 16118, 240013, 89466, 348433, 142984, 27693, 147148, 32538, 13982, 115054, 17247, 52039, 18913, 49159, 69157, 83257, 89590, 28024, 77862, 8574974, 62437, 58511, 43580, 57651, 19753, 36939, 55033, 6102, 2860], "text": ["ANCASH", "ANCASH", "ANCASH", "APURIMAC", "AREQUIPA", "AREQUIPA", "AYACUCHO", "AYACUCHO", "CAJAMARCA", "CAJAMARCA", "CAJAMARCA", "CUSCO", "HUANCAVELICA", "HUANCAVELICA", "HUANCAVELICA", "HUANCAVELICA", "HUANUCO", "HUANUCO", "HUANUCO", "ICA", "JUNIN", "JUNIN", "LA LIBERTAD", "LA LIBERTAD", "LIMA", "LORETO", "LORETO", "PASCO", "PUNO", "PUNO", "PUNO", "SAN MARTIN", "TACNA", "UCAYALI"], "customdata": ["HUARI", "RECUAY", "ANTONIO RAYMONDI", "CHINCHEROS", "LA UNION", "CONDESUYOS", "CANGALLO", "HUANTA", "CAJAMARCA", "CHOTA", "CONTUMAZA", "LA CONVENCION", "CHURCAMPA", "CASTROVIRREYNA", "HUANCAVELICA", "HUAYTARA", "HUAMALIES", "LAURICOCHA", "PACHITEA", "NAZCA", "JAUJA", "TARMA", "JULCAN", "OTUZCO", "LIMA", "LORETO", "REQUENA", "DANIEL ALCIDES CARRION", "HUANCANE", "MOHO", "YUNGUYO", "BELLAVISTA", "CANDARAVE", "PURUS"], "marker": {"size": 10, "opacity": 0.78, "color": "#6E86A6", "line": {"width": 0.5, "color": "#ffffff"}}, "hovertemplate": "<b>%{text}</b><br>%{customdata}<br>Área: %{x:,.0f} has<br>Población: %{y:,.0f}<extra></extra>"}, {"type": "scatter", "mode": "markers", "name": "Culminado", "x": [115282.332759, 451700.757243, 522838.073941, 334599.052443, 397892.16905], "y": [46043, 11548, 119287, 79177, 89002], "text": ["CAJAMARCA", "LIMA", "PIURA", "PIURA", "PUNO"], "customdata": ["SAN MIGUEL", "CAÑETE", "AYABACA", "SECHURA", "CHUCUITO"], "marker": {"size": 10, "opacity": 0.78, "color": "#8C7A6B", "line": {"width": 0.5, "color": "#ffffff"}}, "hovertemplate": "<b>%{text}</b><br>%{customdata}<br>Área: %{x:,.0f} has<br>Población: %{y:,.0f}<extra></extra>"}, {"type": "scatter", "mode": "markers", "name": "Aprobado con AC/RA", "x": [1923069.28461], "y": [193095], "text": ["SAN MARTIN"], "customdata": ["SAN MARTIN"], "marker": {"size": 10, "opacity": 0.78, "color": "#47566A", "line": {"width": 0.5, "color": "#ffffff"}}, "hovertemplate": "<b>%{text}</b><br>%{customdata}<br>Área: %{x:,.0f} has<br>Población: %{y:,.0f}<extra></extra>"}, {"type": "scatter", "mode": "markers", "name": "Sin Registro", "x": [283842.079286, 173630.955601, 283842.079286, 173630.955601, 69639.631431, 52824.623768, 52824.623768, 101683.93904, 101683.93904, 55914.815714, 139237.619291, 101683.93904, 101683.93904, 139237.619291, 55914.815714, 345827.33627, 345827.33627, 345827.33627, 345827.33627, 962246.884848, 962246.884848, 283707.91637, 345827.33627, 345827.33627, 345827.33627, 399892.39737, 345827.33627, 186901.959533, 345827.33627, 115282.332759, 178954.559866, 580779.768612, 173630.955601, 173630.955601, 93285.808046, 93285.808046, 93285.808046, 353947.815441, 93285.808046, 93285.808046, 353947.815441, 93285.808046, 92636.673432, 92636.673432, 157174.533659, 157174.533659, 139237.619291, 55914.815714, 55914.815714, 3898238.3441, 312887.065926, 194095.585627, 395269.606049, 451700.757243, 467823.493473, 115476.682908, 467823.493473, 173630.955601, 265318.578363, 173630.955601, 173562.636701, 173562.636701, 312887.065926, 139237.619291, 451700.757243, 3761268.43136, 1923069.28461, 1923069.28461, 805161.210713, 3898238.3441, 3898238.3441, 962246.884848, 14041.689722, 3898238.3441, 214653.616006, 522838.073941, 509762.105471, 509762.105471, 509762.105471, 232161.565198, 509762.105471, 509762.105471, 232161.565198, 509762.105471, 805161.210713, 805161.210713, 1923069.28461, 805161.210713, 805161.210713, 283842.079286, 805161.210713, 232161.565198, 3898238.3441], "y": [25637, 55506, 44436, 29998, 6316, 7378, 45184, 7532, 51334, 20284, 7039, 23491, 24794, 23797, 17717, 50656, 21242, 142477, 24307, 41346, 1080635, 8409, 70653, 51328, 27659, 9609, 9445, 20109, 16861, 37164, 77944, 185432, 79084, 48103, 32484, 66410, 25567, 42504, 95774, 22940, 63155, 87430, 38208, 49207, 293397, 50880, 33258, 16551, 26622, 32538, 19897, 13232, 150744, 226113, 151489, 55591, 23133, 14457, 26892, 76103, 30443, 58145, 17739, 6559, 20463, 7780, 48482, 479866, 54637, 18549, 11047, 14865, 994494, 87470, 144150, 111501, 50742, 110392, 73322, 63878, 40856, 67138, 219494, 36113, 36752, 27506, 81521, 64626, 40545, 122544, 69394, 6094, 49324], "text": ["AMAZONAS", "AMAZONAS", "AMAZONAS", "AMAZONAS", "ANCASH", "ANCASH", "ANCASH", "ANCASH", "ANCASH", "ANCASH", "ANCASH", "ANCASH", "ANCASH", "ANCASH", "ANCASH", "APURIMAC", "APURIMAC", "APURIMAC", "APURIMAC", "AREQUIPA", "AREQUIPA", "AYACUCHO", "AYACUCHO", "AYACUCHO", "AYACUCHO", "AYACUCHO", "AYACUCHO", "AYACUCHO", "AYACUCHO", "CAJAMARCA", "CAJAMARCA", "CAJAMARCA", "CAJAMARCA", "CAJAMARCA", "CUSCO", "CUSCO", "CUSCO", "CUSCO", "CUSCO", "CUSCO", "CUSCO", "CUSCO", "HUANCAVELICA", "HUANCAVELICA", "HUANUCO", "HUANUCO", "HUANUCO", "HUANUCO", "HUANUCO", "HUANUCO", "HUANUCO", "ICA", "ICA", "ICA", "JUNIN", "JUNIN", "JUNIN", "LA LIBERTAD", "LA LIBERTAD", "LA LIBERTAD", "LIMA", "LIMA", "LIMA", "LIMA", "LIMA", "LORETO", "LORETO", "LORETO", "LORETO", "MADRE DE DIOS", "MADRE DE DIOS", "MOQUEGUA", "P.C.CALLAO", "PASCO", "PIURA", "PIURA", "PUNO", "PUNO", "PUNO", "PUNO", "PUNO", "PUNO", "PUNO", "PUNO", "SAN MARTIN", "SAN MARTIN", "SAN MARTIN", "SAN MARTIN", "SAN MARTIN", "SAN MARTIN", "SAN MARTIN", "TACNA", "UCAYALI"], "customdata": ["BONGARA", "CHACHAPOYAS", "LUYA", "RODRIGUEZ DE MENDOZA", "AIJA", "ASUNCION", "CARHUAZ", "CORONGO", "HUAYLAS", "MARISCAL LUZURIAGA", "OCROS", "PALLASCA", "POMABAMBA", "BOLOGNESI", "CARLOS FERMIN FITZCARRALD", "COTABAMBAS", "GRAU", "ANDAHUAYLAS", "AYMARAES", "CARAVELI", "AREQUIPA", "HUANCA SANCOS", "LA MAR", "LUCANAS", "PARINACOCHAS", "PAUCAR DEL SARA SARA", "SUCRE", "VICTOR FAFARDO", "VILCAS HUAMAN", "SANTA CRUZ", "HUALGAYOC", "JAEN", "CELENDIN", "SAN MARCOS", "CANAS", "CHUMBIVILCAS", "PARURO", "PAUCARTAMBO", "CANCHIS", "ACOMAYO", "CALCA", "QUISPICANCHI", "ACOBAMBA", "ANGARAES", "HUANUCO", "AMBO", "DOS DE MAYO", "HUACAYBAMBA", "MARAÑON", "PUERTO INCA", "YAROWILCA", "PALPA", "PISCO", "CHINCHA", "CHANCHAMAYO", "CONCEPCION", "JUNIN", "BOLIVAR", "GRAN CHIMU", "PATAZ", "CANTA", "HUAROCHIRI", "OYON", "CAJATAMBO", "YAUYOS", "PUTUMAYO", "DATEM DEL MARAÑON", "MAYNAS", "UCAYALI", "MANU", "TAHUAMANU", "GENERAL SANCHEZ CERRO", "CALLAO", "OXAPAMPA", "TALARA", "HUANCABAMBA", "SANDIA", "AZANGARO", "CARABAYA", "EL COLLAO", "LAMPA", "MELGAR", "PUNO", "SAN ANTONIO DE PUTINA", "EL DORADO", "HUALLAGA", "LAMAS", "MARISCAL CACERES", "PICOTA", "RIOJA", "TOCACHE", "TARATA", "ATALAYA"], "marker": {"size": 10, "opacity": 0.78, "color": "#B9C1C8", "line": {"width": 0.5, "color": "#ffffff"}}, "hovertemplate": "<b>%{text}</b><br>%{customdata}<br>Área: %{x:,.0f} has<br>Población: %{y:,.0f}<extra></extra>"}], "layout": {"margin": {"l": 55, "r": 10, "t": 10, "b": 55}, "xaxis": {"title": "Área (has)", "type": "log", "gridcolor": "#edf2f7"}, "yaxis": {"title": "Población 2017", "type": "log", "gridcolor": "#edf2f7"}, "paper_bgcolor": "rgba(0,0,0,0)", "plot_bgcolor": "rgba(0,0,0,0)", "font": {"family": "Manrope, sans-serif", "color": "#1F2933"}, "legend": {"orientation": "h", "y": 1.05, "x": 0}}}, "treemap": {"data": [{"type": "treemap", "ids": ["root", "dept_amazonas", "dept_amazonas_sin_registro", "dept_amazonas_vigente_act", "dept_amazonas_vigente_des", "dept_ancash", "dept_ancash_sin_registro", "dept_ancash_vigente_act", "dept_ancash_elaboraci_n_s_a_t", "dept_apurimac", "dept_apurimac_sin_registro", "dept_apurimac_vigente_act", "dept_apurimac_elaboraci_n_s_a_t", "dept_apurimac_vigente_des", "dept_arequipa", "dept_arequipa_vigente_act", "dept_arequipa_sin_registro", "dept_arequipa_elaboraci_n_s_a_t", "dept_ayacucho", "dept_ayacucho_sin_registro", "dept_ayacucho_elaboraci_n_s_a_t", "dept_ayacucho_vigente_act", "dept_cajamarca", "dept_cajamarca_sin_registro", "dept_cajamarca_vigente_act", "dept_cajamarca_elaboraci_n_s_a_t", "dept_cajamarca_culminado", "dept_cusco", "dept_cusco_sin_registro", "dept_cusco_vigente_act", "dept_cusco_elaboraci_n_s_a_t", "dept_cusco_vigente_des", "dept_huancavelica", "dept_huancavelica_elaboraci_n_s_a_t", "dept_huancavelica_sin_registro", "dept_huancavelica_vigente_act", "dept_huanuco", "dept_huanuco_sin_registro", "dept_huanuco_elaboraci_n_s_a_t", "dept_huanuco_vigente_act", "dept_ica", "dept_ica_sin_registro", "dept_ica_elaboraci_n_s_a_t", "dept_ica_vigente_act", "dept_junin", "dept_junin_sin_registro", "dept_junin_vigente_des", "dept_junin_vigente_act", "dept_junin_elaboraci_n_s_a_t", "dept_la_libertad", "dept_la_libertad_vigente_act", "dept_la_libertad_sin_registro", "dept_la_libertad_elaboraci_n_s_a_t", "dept_lambayeque", "dept_lambayeque_vigente_act", "dept_lima", "dept_lima_sin_registro", "dept_lima_vigente_act", "dept_lima_culminado", "dept_lima_vigente_des", "dept_lima_elaboraci_n_s_a_t", "dept_loreto", "dept_loreto_sin_registro", "dept_loreto_vigente_act", "dept_loreto_elaboraci_n_s_a_t", "dept_madre_de_dios", "dept_madre_de_dios_sin_registro", "dept_madre_de_dios_vigente_act", "dept_moquegua", "dept_moquegua_vigente_act", "dept_moquegua_sin_registro", "dept_p_c_callao", "dept_p_c_callao_sin_registro", "dept_pasco", "dept_pasco_vigente_act", "dept_pasco_sin_registro", "dept_pasco_elaboraci_n_s_a_t", "dept_piura", "dept_piura_vigente_act", "dept_piura_culminado", "dept_piura_sin_registro", "dept_puno", "dept_puno_sin_registro", "dept_puno_elaboraci_n_s_a_t", "dept_puno_culminado", "dept_puno_vigente_act", "dept_san_martin", "dept_san_martin_sin_registro", "dept_san_martin_aprobado_con_ac_ra", "dept_san_martin_vigente_act", "dept_san_martin_elaboraci_n_s_a_t", "dept_tacna", "dept_tacna_vigente_act", "dept_tacna_sin_registro", "dept_tacna_elaboraci_n_s_a_t", "dept_tumbes", "dept_tumbes_vigente_act", "dept_tumbes_vigente_des", "dept_ucayali", "dept_ucayali_vigente_des", "dept_ucayali_sin_registro", "dept_ucayali_elaboraci_n_s_a_t"], "labels": ["PAT", "AMAZONAS", "Sin Registro", "Vigente Act.", "Vigente Des.", "ANCASH", "Sin Registro", "Vigente Act.", "Elaboración S/A.T.", "APURIMAC", "Sin Registro", "Vigente Act.", "Elaboración S/A.T.", "Vigente Des.", "AREQUIPA", "Vigente Act.", "Sin Registro", "Elaboración S/A.T.", "AYACUCHO", "Sin Registro", "Elaboración S/A.T.", "Vigente Act.", "CAJAMARCA", "Sin Registro", "Vigente Act.", "Elaboración S/A.T.", "Culminado", "CUSCO", "Sin Registro", "Vigente Act.", "Elaboración S/A.T.", "Vigente Des.", "HUANCAVELICA", "Elaboración S/A.T.", "Sin Registro", "Vigente Act.", "HUANUCO", "Sin Registro", "Elaboración S/A.T.", "Vigente Act.", "ICA", "Sin Registro", "Elaboración S/A.T.", "Vigente Act.", "JUNIN", "Sin Registro", "Vigente Des.", "Vigente Act.", "Elaboración S/A.T.", "LA LIBERTAD", "Vigente Act.", "Sin Registro", "Elaboración S/A.T.", "LAMBAYEQUE", "Vigente Act.", "LIMA", "Sin Registro", "Vigente Act.", "Culminado", "Vigente Des.", "Elaboración S/A.T.", "LORETO", "Sin Registro", "Vigente Act.", "Elaboración S/A.T.", "MADRE DE DIOS", "Sin Registro", "Vigente Act.", "MOQUEGUA", "Vigente Act.", "Sin Registro", "P.C.CALLAO", "Sin Registro", "PASCO", "Vigente Act.", "Sin Registro", "Elaboración S/A.T.", "PIURA", "Vigente Act.", "Culminado", "Sin Registro", "PUNO", "Sin Registro", "Elaboración S/A.T.", "Culminado", "Vigente Act.", "SAN MARTIN", "Sin Registro", "Aprobado con AC/RA", "Vigente Act.", "Elaboración S/A.T.", "TACNA", "Vigente Act.", "Sin Registro", "Elaboración S/A.T.", "TUMBES", "Vigente Act.", "Vigente Des.", "UCAYALI", "Vigente Des.", "Sin Registro", "Elaboración S/A.T."], "parents": ["", "root", "dept_amazonas", "dept_amazonas", "dept_amazonas", "root", "dept_ancash", "dept_ancash", "dept_ancash", "root", "dept_apurimac", "dept_apurimac", "dept_apurimac", "dept_apurimac", "root", "dept_arequipa", "dept_arequipa", "dept_arequipa", "root", "dept_ayacucho", "dept_ayacucho", "dept_ayacucho", "root", "dept_cajamarca", "dept_cajamarca", "dept_cajamarca", "dept_cajamarca", "root", "dept_cusco", "dept_cusco", "dept_cusco", "dept_cusco", "root", "dept_huancavelica", "dept_huancavelica", "dept_huancavelica", "root", "dept_huanuco", "dept_huanuco", "dept_huanuco", "root", "dept_ica", "dept_ica", "dept_ica", "root", "dept_junin", "dept_junin", "dept_junin", "dept_junin", "root", "dept_la_libertad", "dept_la_libertad", "dept_la_libertad", "root", "dept_lambayeque", "root", "dept_lima", "dept_lima", "dept_lima", "dept_lima", "dept_lima", "root", "dept_loreto", "dept_loreto", "dept_loreto", "root", "dept_madre_de_dios", "dept_madre_de_dios", "root", "dept_moquegua", "dept_moquegua", "root", "dept_p_c_callao", "root", "dept_pasco", "dept_pasco", "dept_pasco", "root", "dept_piura", "dept_piura", "dept_piura", "root", "dept_puno", "dept_puno", "dept_puno", "dept_puno", "root", "dept_san_martin", "dept_san_martin", "dept_san_martin", "dept_san_martin", "root", "dept_tacna", "dept_tacna", "dept_tacna", "root", "dept_tumbes", "dept_tumbes", "root", "dept_ucayali", "dept_ucayali", "dept_ucayali"], "values": [196, 7, 4, 2, 1, 20, 11, 6, 3, 7, 4, 1, 1, 1, 8, 4, 2, 2, 11, 8, 2, 1, 13, 5, 4, 3, 1, 13, 8, 3, 1, 1, 7, 4, 2, 1, 11, 7, 3, 1, 5, 3, 1, 1, 9, 3, 2, 2, 2, 12, 7, 3, 2, 3, 3, 10, 5, 2, 1, 1, 1, 8, 4, 2, 2, 3, 2, 1, 3, 2, 1, 1, 1, 3, 1, 1, 1, 8, 4, 2, 2, 13, 8, 3, 1, 1, 10, 7, 1, 1, 1, 4, 2, 1, 1, 3, 2, 1, 4, 2, 1, 1], "branchvalues": "total", "textinfo": "label+value", "hovertemplate": "<b>%{label}</b><br>Registros: %{value}<extra></extra>", "marker": {"colors": ["#6E86A6", "#DDE7E2", "#B9C1C8", "#4F8F7B", "#C58A4A", "#DDE7E2", "#B9C1C8", "#4F8F7B", "#6E86A6", "#DDE7E2", "#B9C1C8", "#4F8F7B", "#6E86A6", "#C58A4A", "#DDE7E2", "#4F8F7B", "#B9C1C8", "#6E86A6", "#DDE7E2", "#B9C1C8", "#6E86A6", "#4F8F7B", "#DDE7E2", "#B9C1C8", "#4F8F7B", "#6E86A6", "#8C7A6B", "#DDE7E2", "#B9C1C8", "#4F8F7B", "#6E86A6", "#C58A4A", "#DDE7E2", "#6E86A6", "#B9C1C8", "#4F8F7B", "#DDE7E2", "#B9C1C8", "#6E86A6", "#4F8F7B", "#DDE7E2", "#B9C1C8", "#6E86A6", "#4F8F7B", "#DDE7E2", "#B9C1C8", "#C58A4A", "#4F8F7B", "#6E86A6", "#DDE7E2", "#4F8F7B", "#B9C1C8", "#6E86A6", "#DDE7E2", "#4F8F7B", "#DDE7E2", "#B9C1C8", "#4F8F7B", "#8C7A6B", "#C58A4A", "#6E86A6", "#DDE7E2", "#B9C1C8", "#4F8F7B", "#6E86A6", "#DDE7E2", "#B9C1C8", "#4F8F7B", "#DDE7E2", "#4F8F7B", "#B9C1C8", "#DDE7E2", "#B9C1C8", "#DDE7E2", "#4F8F7B", "#B9C1C8", "#6E86A6", "#DDE7E2", "#4F8F7B", "#8C7A6B", "#B9C1C8", "#DDE7E2", "#B9C1C8", "#6E86A6", "#8C7A6B", "#4F8F7B", "#DDE7E2", "#B9C1C8", "#47566A", "#4F8F7B", "#6E86A6", "#DDE7E2", "#4F8F7B", "#B9C1C8", "#6E86A6", "#DDE7E2", "#4F8F7B", "#C58A4A", "#DDE7E2", "#C58A4A", "#B9C1C8", "#6E86A6"], "line": {"width": 1, "color": "#ffffff"}}, "pathbar": {"visible": false}}], "layout": {"margin": {"l": 10, "r": 10, "t": 10, "b": 10}, "paper_bgcolor": "rgba(0,0,0,0)", "plot_bgcolor": "rgba(0,0,0,0)", "font": {"family": "Manrope, sans-serif", "color": "#1F2933"}}}};
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const chartConfig = window.PAT_CHARTS;
+      const commonConfig = {
+        responsive: true,
+        displayModeBar: false,
+        displaylogo: false,
+        modeBarButtonsToRemove: ['lasso2d', 'select2d', 'toImage']
+      };
+
+      Object.entries(chartConfig).forEach(([id, spec]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        Plotly.newPlot(el, spec.data, spec.layout, commonConfig);
+      });
+
+      const table = $('#pat-table').DataTable({
+        pageLength: 10,
+        scrollX: true,
+        autoWidth: false,
+        order: [[1, 'asc']],
+        dom: 'lrtip',
+        language: {
+          url: 'https://cdn.datatables.net/plug-ins/1.13.8/i18n/es-ES.json'
+        }
+      });
+
+      const deptColumn = 1;
+      const statusColumn = 8;
+      const searchInput = document.getElementById('global-search');
+      const departmentFilter = document.getElementById('department-filter');
+      const statusFilter = document.getElementById('status-filter');
+
+      function applyFilters() {
+        const deptValue = departmentFilter.value;
+        const statusValue = statusFilter.value;
+
+        if (deptValue) {
+          table.column(deptColumn).search('^' + $.fn.dataTable.util.escapeRegex(deptValue) + '$', true, false);
+        } else {
+          table.column(deptColumn).search('');
+        }
+
+        if (statusValue) {
+          table.column(statusColumn).search('^' + $.fn.dataTable.util.escapeRegex(statusValue) + '$', true, false);
+        } else {
+          table.column(statusColumn).search('');
+        }
+
+        table.draw();
+      }
+
+      searchInput.addEventListener('input', function (event) {
+        table.search(event.target.value).draw();
+      });
+      departmentFilter.addEventListener('change', applyFilters);
+      statusFilter.addEventListener('change', applyFilters);
+    });
+  </script>
+</body>
+</html>
